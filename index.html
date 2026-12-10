@@ -1,0 +1,1159 @@
+<!-- Fitur yang dipenuhi: #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11, #12 -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16171A">
+  <title>asix-rt62-bahagia — Aplikasi Kas &amp; Info Lingkungan Puri Indah RT62/RW10</title>
+
+  <!-- Google Fonts: Afacad Flux, Instrument Sans, Source Code Pro & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,500,0,0&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN & Design System Token Config -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'gold-accent': '#D97707',
+            'shell-dark': '#16171A',
+            'on-shell-dark': '#F4F3F7',
+            'shell-muted': '#919094',
+            'light-primary': '#0047C1',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#155EEF',
+            'light-on-primary-container': '#E7EAFF',
+            'light-secondary': '#006D30',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#92F5A4',
+            'light-on-secondary-container': '#007233',
+            'light-tertiary': '#7F4300',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#A25700',
+            'light-on-tertiary-container': '#FFE8D8',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#FAF9FD',
+            'light-on-background': '#1A1B1F',
+            'light-surface': '#FAF9FD',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F4F3F7',
+            'light-surface-container': '#EFEDF1',
+            'light-surface-container-high': '#E9E7EC',
+            'light-surface-container-highest': '#E3E2E6',
+            'light-on-surface': '#1A1B1F',
+            'light-surface-variant': '#DFE1F4',
+            'light-on-surface-variant': '#434655',
+            'light-outline': '#737687',
+            'light-outline-variant': '#C3C6D8',
+            'dark-surface-container-high': '#292A2D',
+            'dark-tertiary': '#FFB77D'
+          },
+          fontFamily: {
+            display: ['"Afacad Flux"', 'sans-serif'],
+            headline: ['"Afacad Flux"', 'sans-serif'],
+            body: ['"Instrument Sans"', 'sans-serif'],
+            label: ['"Instrument Sans"', 'sans-serif'],
+            mono: ['"Source Code Pro"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Design Tokens & D-Embossed Frosted Glassmorphism -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-shell-dark text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-white">
+
+  <!-- Toast Notifikasi Global -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SHELL UTAMA: LAPTOP PERSISTENT SIDEBAR + ROUNDED LIGHT CONTENT CANVAS -->
+  <!-- ===================================================================== -->
+  <div class="min-h-screen flex bg-shell-dark lg:p-3 lg:gap-3">
+
+    <!-- SIDEBAR LAPTOP (Tampil >= 1024px) -->
+    <aside class="hidden lg:flex w-64 shrink-0 bg-shell-dark text-on-shell-dark flex-col justify-between py-4 px-3 select-none">
+      <div class="flex flex-col gap-6">
+        <!-- Identitas Dinamis RT (#1) -->
+        <div class="flex items-center gap-3 px-2">
+          <img id="sidebar-logo" src="assets/logo-rt62.webp" alt="Logo RT62 Bahagia" class="w-12 h-12 rounded-full object-cover bg-white shrink-0 shadow-md">
+          <div class="min-w-0">
+            <p id="sidebar-app-name" class="font-headline font-bold text-base text-on-shell-dark truncate leading-tight">asix-rt62-bahagia</p>
+            <p id="sidebar-address" class="font-mono text-[11px] text-shell-muted truncate mt-0.5">FB06A-RT62-RW10</p>
+          </div>
+        </div>
+
+        <!-- Navigasi Utama Laptop -->
+        <nav aria-label="Navigasi Utama Laptop" class="flex flex-col gap-1">
+          <button type="button" onclick="navigateTo('beranda')" data-nav="beranda" class="nav-btn active flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label font-semibold text-sm text-left transition-all">
+            <span class="material-symbols-outlined text-[20px]">dashboard</span>
+            <span>Beranda</span>
+          </button>
+          <button type="button" onclick="navigateTo('info')" data-nav="info" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label font-semibold text-sm text-left transition-all">
+            <span class="material-symbols-outlined text-[20px]">campaign</span>
+            <span>Info &amp; Pengumuman</span>
+          </button>
+          <button type="button" onclick="navigateTo('keuangan')" data-nav="keuangan" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label font-semibold text-sm text-left transition-all">
+            <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+            <span>Kas &amp; Cek Iuran</span>
+          </button>
+          <button type="button" onclick="navigateTo('surat')" data-nav="surat" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label font-semibold text-sm text-left transition-all">
+            <span class="material-symbols-outlined text-[20px]">description</span>
+            <span>Surat Pengantar</span>
+          </button>
+          <button type="button" onclick="navigateTo('aduan')" data-nav="aduan" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label font-semibold text-sm text-left transition-all">
+            <span class="material-symbols-outlined text-[20px]">report_problem</span>
+            <span>Kotak Aduan</span>
+          </button>
+          <button type="button" onclick="navigateTo('direktori')" data-nav="direktori" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label font-semibold text-sm text-left transition-all">
+            <span class="material-symbols-outlined text-[20px]">groups</span>
+            <span>Pengurus &amp; UMKM</span>
+          </button>
+          <button type="button" onclick="navigateTo('darurat')" data-nav="darurat" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label font-semibold text-sm text-left text-red-300 hover:bg-red-950/40 transition-all">
+            <span class="material-symbols-outlined text-[20px] text-red-400">sos</span>
+            <span>Tombol Darurat</span>
+          </button>
+
+          <!-- Menu Khusus Admin (Muncul setelah login #4 & #5) -->
+          <button type="button" id="sidebar-admin-nav" onclick="navigateTo('admin')" data-nav="admin" class="nav-btn hidden mt-2 items-center gap-3 px-3.5 py-2.5 rounded-xl font-label font-semibold text-sm text-left bg-amber-500/15 text-amber-300 border border-amber-500/30 transition-all">
+            <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+            <span>Panel Admin RT</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Footer Sidebar: Status Sinkronisasi & Tombol Ikon Kunci Admin (#4) -->
+      <div class="flex flex-col gap-3 pt-4 border-t border-white/10">
+        <div id="sync-badge-desktop" class="px-3 py-2 rounded-xl bg-white/5 text-xs text-shell-muted flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span class="truncate">Siap Terhubung</span>
+        </div>
+
+        <button type="button" onclick="handleAdminButtonClick()" id="desktop-admin-btn" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-on-shell-dark text-xs font-semibold transition-all">
+          <span class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-gold-accent" id="desktop-admin-icon">lock</span>
+            <span id="desktop-admin-label">Login Pengurus</span>
+          </span>
+          <span class="material-symbols-outlined text-[16px] text-shell-muted">chevron_right</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- KANVAS KONTEN UTAMA (LIGHT SURFACE) -->
+    <main class="flex-1 bg-light-surface lg:rounded-[24px] min-h-screen lg:min-h-[calc(100vh-1.5rem)] pb-28 lg:pb-10 overflow-x-clip">
+
+      <!-- TOP HEADER BAR MOBILE & DESKTOP -->
+      <header class="sticky top-0 z-20 bg-light-surface/90 backdrop-blur-md border-b border-light-outline-variant/50 px-4 lg:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="mobile-header-logo" src="assets/logo-rt62.webp" alt="Logo RT62" class="lg:hidden w-9 h-9 rounded-full object-cover bg-white border border-light-outline-variant shrink-0">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 id="header-app-name" class="font-headline font-bold text-lg lg:text-xl text-light-on-surface truncate">asix-rt62-bahagia</h1>
+              <span id="admin-active-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-label font-semibold text-[11px]">Mode Admin</span>
+            </div>
+            <p id="header-tagline" class="text-[11px] lg:text-xs text-light-on-surface-variant truncate">Bersih - Aman - Hijau - Agamis - Guyub - Inovatif - Atraktif</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="refreshAllData()" title="Muat Ulang Data" class="w-9 h-9 rounded-full bg-light-surface-container-low hover:bg-light-surface-container border border-light-outline-variant/60 flex items-center justify-center text-light-on-surface transition-all">
+            <span class="material-symbols-outlined text-[19px]" id="refresh-icon">refresh</span>
+          </button>
+
+          <!-- Tombol Ikon Kunci Admin Mobile (#4) -->
+          <button type="button" onclick="handleAdminButtonClick()" id="mobile-admin-btn" aria-label="Akses Admin" class="lg:hidden h-9 px-3 rounded-full bg-shell-dark text-on-shell-dark flex items-center gap-1.5 text-xs font-semibold shadow-sm">
+            <span class="material-symbols-outlined text-[17px] text-gold-accent" id="mobile-admin-icon">lock</span>
+            <span id="mobile-admin-label">Admin</span>
+          </button>
+
+          <!-- Quick Panel Admin Button jika sudah login di Desktop -->
+          <button type="button" id="header-admin-shortcut" onclick="navigateTo('admin')" class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gold-accent text-white text-xs font-semibold shadow-sm hover:opacity-95 transition-all">
+            <span class="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+            <span>Kelola CRUD</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTAINER VIEW DINAMIS -->
+      <div class="max-w-6xl mx-auto px-4 lg:px-6 pt-5 space-y-6">
+
+        <!-- =============================================================== -->
+        <!-- VIEW 1: BERANDA & IDENTITAS DINAMIS RT (#1)                     -->
+        <!-- =============================================================== -->
+        <section id="view-beranda" class="app-view space-y-6">
+
+          <!-- Hero Berlatar Musholla Al-Ikhlas (#1) -->
+          <div class="relative rounded-[24px] overflow-hidden min-h-[250px] lg:min-h-[290px] flex flex-col justify-end p-5 lg:p-8 shadow-sm border border-light-outline-variant/40">
+            <img id="hero-musholla-img" src="assets/bg-musholla-rt62.webp" alt="Musholla Al-Ikhlas Puri Indah RT62" class="absolute inset-0 w-full h-full object-cover">
+            <div class="hero-scrim-musholla absolute inset-0"></div>
+
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div class="max-w-2xl space-y-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-pill-dark text-white text-xs font-medium">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span id="hero-wilayah">Puri Indah RT62 / RW10 Bahagia, Sidoarjo</span>
+                </div>
+                <h2 id="hero-title" class="font-display font-bold text-2xl lg:text-4xl text-white tracking-tight leading-tight">
+                  Portal Digital &amp; Transparansi Warga RT62 Bahagia
+                </h2>
+                <p id="hero-tagline" class="text-xs lg:text-sm text-white/90 font-medium">
+                  Bersih - Aman - Hijau - Agamis - Guyub - Inovatif - Atraktif
+                </p>
+                <p class="font-mono text-xs text-amber-300 flex items-center gap-1.5 pt-0.5">
+                  <span class="material-symbols-outlined text-[16px]">location_on</span>
+                  <span id="hero-alamat">FB06A-RT62-RW10, Puri Indah, Sidoarjo</span>
+                </p>
+              </div>
+
+              <!-- Kartu Saldo Kas Real-Time D-Embossed Frosted Glass (#1 & #3) -->
+              <div class="glass-card-dark rounded-2xl p-4 lg:min-w-[270px] text-white shrink-0">
+                <div class="flex items-center justify-between text-xs text-white/75 mb-1">
+                  <span>Saldo Kas RT62 Terkini</span>
+                  <span class="material-symbols-outlined text-[18px] text-emerald-400">verified</span>
+                </div>
+                <p id="hero-saldo-kas" class="font-mono font-semibold text-2xl lg:text-3xl text-white tabular-nums">Rp 0</p>
+                <div class="mt-2.5 pt-2.5 border-t border-white/15 flex items-center justify-between text-[11px] text-white/80 font-mono tabular-nums">
+                  <span>Masuk: <strong id="hero-kas-masuk" class="text-emerald-300">Rp 0</strong></span>
+                  <span>Keluar: <strong id="hero-kas-keluar" class="text-rose-300">Rp 0</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions Warga (#1) -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-headline font-semibold text-lg text-light-on-surface">Layanan Cepat Warga</h3>
+              <span class="text-xs text-light-on-surface-variant">Akses langsung tanpa login</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <button type="button" onclick="navigateTo('keuangan')" class="glass-card-light p-3.5 rounded-2xl text-left hover:border-light-primary transition-all group">
+                <div class="w-10 h-10 rounded-xl bg-light-primary/10 text-light-primary flex items-center justify-center mb-2.5 group-hover:bg-light-primary group-hover:text-white transition-colors">
+                  <span class="material-symbols-outlined">payments</span>
+                </div>
+                <p class="font-semibold text-sm text-light-on-surface">Cek Iuran &amp; Kas</p>
+                <p class="text-[11px] text-light-on-surface-variant mt-0.5">Status blok &amp; mutasi</p>
+              </button>
+
+              <button type="button" onclick="navigateTo('surat')" class="glass-card-light p-3.5 rounded-2xl text-left hover:border-light-primary transition-all group">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600/10 text-light-secondary flex items-center justify-center mb-2.5 group-hover:bg-light-secondary group-hover:text-white transition-colors">
+                  <span class="material-symbols-outlined">edit_document</span>
+                </div>
+                <p class="font-semibold text-sm text-light-on-surface">Surat Pengantar</p>
+                <p class="text-[11px] text-light-on-surface-variant mt-0.5">KTP, KK, Domisili</p>
+              </button>
+
+              <button type="button" onclick="navigateTo('aduan')" class="glass-card-light p-3.5 rounded-2xl text-left hover:border-light-primary transition-all group">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-gold-accent flex items-center justify-center mb-2.5 group-hover:bg-gold-accent group-hover:text-white transition-colors">
+                  <span class="material-symbols-outlined">campaign</span>
+                </div>
+                <p class="font-semibold text-sm text-light-on-surface">Lapor Aduan</p>
+                <p class="text-[11px] text-light-on-surface-variant mt-0.5">Lampu, sampah, aman</p>
+              </button>
+
+              <button type="button" onclick="navigateTo('info')" class="glass-card-light p-3.5 rounded-2xl text-left hover:border-light-primary transition-all group">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-700 flex items-center justify-center mb-2.5 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                  <span class="material-symbols-outlined">newspaper</span>
+                </div>
+                <p class="font-semibold text-sm text-light-on-surface">Info Warga</p>
+                <p class="text-[11px] text-light-on-surface-variant mt-0.5">Agenda &amp; pengumuman</p>
+              </button>
+
+              <button type="button" onclick="navigateTo('direktori')" class="glass-card-light p-3.5 rounded-2xl text-left hover:border-light-primary transition-all group">
+                <div class="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-700 flex items-center justify-center mb-2.5 group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                  <span class="material-symbols-outlined">storefront</span>
+                </div>
+                <p class="font-semibold text-sm text-light-on-surface">Pengurus &amp; UMKM</p>
+                <p class="text-[11px] text-light-on-surface-variant mt-0.5">Kontak &amp; usaha warga</p>
+              </button>
+
+              <button type="button" onclick="navigateTo('darurat')" class="glass-card-light p-3.5 rounded-2xl text-left border-red-200 bg-red-50/60 hover:bg-light-error hover:text-white transition-all group">
+                <div class="w-10 h-10 rounded-xl bg-light-error/15 text-light-error flex items-center justify-center mb-2.5 group-hover:bg-white group-hover:text-light-error transition-colors">
+                  <span class="material-symbols-outlined">emergency</span>
+                </div>
+                <p class="font-semibold text-sm text-light-error group-hover:text-white">Darurat 1-Klik</p>
+                <p class="text-[11px] text-red-700/80 group-hover:text-white/90 mt-0.5">Security, RT, Damkar</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ringkasan Layanan & Sorotan Berita Terbaru (#1) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Sorotan Pengumuman Terbaru -->
+            <div class="lg:col-span-7 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-headline font-semibold text-lg text-light-on-surface">Pengumuman Terbaru</h3>
+                <button type="button" onclick="navigateTo('info')" class="text-xs font-semibold text-light-primary hover:underline">Lihat Semua →</button>
+              </div>
+              <div id="beranda-berita-list" class="space-y-3">
+                <div class="p-6 rounded-2xl bg-white border border-light-outline-variant/60 text-center text-sm text-light-on-surface-variant">Memuat pengumuman RT62...</div>
+              </div>
+            </div>
+
+            <!-- Aktivitas Kas & Status Layanan Ringkas -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-4 rounded-2xl bg-white border border-light-outline-variant/60 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-headline font-semibold text-base text-light-on-surface">Status Layanan Mandiri</h3>
+                  <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant">Live</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <button type="button" onclick="navigateTo('surat')" class="p-3 rounded-xl bg-light-surface-container-low hover:bg-light-surface-container text-left transition-colors">
+                    <p class="text-xs text-light-on-surface-variant">Surat Diproses</p>
+                    <p id="stat-surat-diproses" class="font-mono font-semibold text-xl text-light-primary mt-0.5 tabular-nums">0</p>
+                  </button>
+                  <button type="button" onclick="navigateTo('aduan')" class="p-3 rounded-xl bg-light-surface-container-low hover:bg-light-surface-container text-left transition-colors">
+                    <p class="text-xs text-light-on-surface-variant">Aduan Aktif</p>
+                    <p id="stat-aduan-aktif" class="font-mono font-semibold text-xl text-gold-accent mt-0.5 tabular-nums">0</p>
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white border border-light-outline-variant/60 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-headline font-semibold text-base text-light-on-surface">Mutasi Kas Terakhir</h3>
+                  <button type="button" onclick="navigateTo('keuangan')" class="text-xs font-semibold text-light-primary hover:underline">Detail Kas</button>
+                </div>
+                <div id="beranda-kas-list" class="divide-y divide-light-outline-variant/40">
+                  <p class="py-4 text-center text-xs text-light-on-surface-variant">Memuat mutasi kas...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 2: PORTAL INFORMASI & PENGUMUMAN (#2, #11)                 -->
+        <!-- =============================================================== -->
+        <section id="view-info" class="app-view hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-headline font-bold text-2xl text-light-on-surface">Portal Informasi &amp; Pengumuman</h2>
+              <p class="text-xs text-light-on-surface-variant">Papan buletin kegiatan, agenda rapat, posyandu, dan keamanan RT62</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <span class="material-symbols-outlined text-[18px] text-light-outline absolute left-3 top-1/2 -translate-y-1/2">search</span>
+              <input type="search" id="berita-search-input" oninput="debounceLoadBerita()" placeholder="Cari judul pengumuman..." class="w-full pl-9 pr-3 py-2 rounded-full bg-white border border-light-outline-variant text-xs focus:border-light-primary focus:ring-light-primary">
+            </div>
+          </div>
+
+          <!-- Filter Kategori Berita (#2 & #11) -->
+          <div id="berita-kategori-chips" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <button type="button" onclick="setBeritaKategori('Semua')" data-kat="Semua" class="kat-chip active px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all">Semua</button>
+            <button type="button" onclick="setBeritaKategori('Kerja Bakti')" data-kat="Kerja Bakti" class="kat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all">Kerja Bakti</button>
+            <button type="button" onclick="setBeritaKategori('Rapat RT')" data-kat="Rapat RT" class="kat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all">Rapat RT</button>
+            <button type="button" onclick="setBeritaKategori('Posyandu')" data-kat="Posyandu" class="kat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all">Posyandu</button>
+            <button type="button" onclick="setBeritaKategori('Keamanan')" data-kat="Keamanan" class="kat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all">Keamanan</button>
+          </div>
+
+          <!-- Grid Daftar Berita -->
+          <div id="berita-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <!-- Pagination Berita (#11) -->
+          <div id="berita-pagination" class="flex items-center justify-between pt-2"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 3: TRANSPARANSI KAS & CEK STATUS IURAN (#3, #10, #11)      -->
+        <!-- =============================================================== -->
+        <section id="view-keuangan" class="app-view hidden space-y-5">
+          <div>
+            <h2 class="font-headline font-bold text-2xl text-light-on-surface">Transparansi Kas &amp; Status Iuran</h2>
+            <p class="text-xs text-light-on-surface-variant">Laporan arus kas lingkungan &amp; pengecekan status iuran bulanan per blok hunian</p>
+          </div>
+
+          <!-- 3 Kartu Ringkasan Keuangan Real-Time (#3) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="p-4 rounded-2xl bg-white border border-light-outline-variant/60">
+              <div class="flex items-center justify-between text-xs text-light-on-surface-variant">
+                <span>Total Pemasukan</span>
+                <span class="material-symbols-outlined text-[20px] text-light-secondary">trending_up</span>
+              </div>
+              <p id="keu-total-masuk" class="font-mono font-semibold text-xl lg:text-2xl text-light-secondary mt-1.5 tabular-nums">Rp 0</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white border border-light-outline-variant/60">
+              <div class="flex items-center justify-between text-xs text-light-on-surface-variant">
+                <span>Total Pengeluaran</span>
+                <span class="material-symbols-outlined text-[20px] text-light-error">trending_down</span>
+              </div>
+              <p id="keu-total-keluar" class="font-mono font-semibold text-xl lg:text-2xl text-light-error mt-1.5 tabular-nums">Rp 0</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-shell-dark text-white shadow-sm">
+              <div class="flex items-center justify-between text-xs text-white/75">
+                <span>Saldo Akhir Kas RT</span>
+                <span class="material-symbols-outlined text-[20px] text-amber-400">account_balance</span>
+              </div>
+              <p id="keu-saldo-akhir" class="font-mono font-semibold text-xl lg:text-2xl text-white mt-1.5 tabular-nums">Rp 0</p>
+            </div>
+          </div>
+
+          <!-- Tab Sub-Navigasi: Cek Status Iuran Warga vs Buku Mutasi Kas -->
+          <div class="flex items-center gap-2 border-b border-light-outline-variant/60 pb-2">
+            <button type="button" onclick="switchKeuTab('iuran')" id="tab-keu-iuran" class="keu-subtab active px-4 py-2 rounded-full text-xs font-semibold transition-all">
+              Cek Iuran per Blok (94 Hunian)
+            </button>
+            <button type="button" onclick="switchKeuTab('mutasi')" id="tab-keu-mutasi" class="keu-subtab px-4 py-2 rounded-full text-xs font-semibold transition-all">
+              Buku Mutasi &amp; Bukti Nota
+            </button>
+          </div>
+
+          <!-- PANEL SUB-TAB 1: CEK STATUS IURAN WARGA (#3 & #11) -->
+          <div id="panel-keu-iuran" class="space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <!-- Filter Blok (#11) -->
+              <div id="blok-filter-chips" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                <button type="button" onclick="setBlokFilter('SEMUA')" data-blok="SEMUA" class="blok-chip active px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0">Semua Blok</button>
+                <button type="button" onclick="setBlokFilter('FA')" data-blok="FA" class="blok-chip px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0">Blok FA</button>
+                <button type="button" onclick="setBlokFilter('FB')" data-blok="FB" class="blok-chip px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0">Blok FB</button>
+                <button type="button" onclick="setBlokFilter('FC')" data-blok="FC" class="blok-chip px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0">Blok FC</button>
+                <button type="button" onclick="setBlokFilter('FD')" data-blok="FD" class="blok-chip px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0">Blok FD</button>
+                <button type="button" onclick="setBlokFilter('ED')" data-blok="ED" class="blok-chip px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0">Blok ED</button>
+              </div>
+
+              <!-- Pencarian Nama / ID Hunian -->
+              <div class="relative w-full md:w-64">
+                <span class="material-symbols-outlined text-[18px] text-light-outline absolute left-3 top-1/2 -translate-y-1/2">search</span>
+                <input type="search" id="warga-search-input" oninput="debounceLoadKeuangan()" placeholder="Cari blok (FB06) atau nama..." class="w-full pl-9 pr-3 py-2 rounded-full bg-white border border-light-outline-variant text-xs focus:border-light-primary focus:ring-light-primary">
+              </div>
+            </div>
+
+            <!-- Info Privasi Nomor Telepon (#3) -->
+            <div class="px-3.5 py-2.5 rounded-xl bg-light-surface-variant/60 text-light-on-surface-variant text-xs flex items-center gap-2">
+              <span class="material-symbols-outlined text-[17px] text-light-primary shrink-0">shield_lock</span>
+              <span>Demi privasi warga, nomor WhatsApp tidak ditampilkan di halaman publik.</span>
+            </div>
+
+            <!-- Tabel / Kartu Status Iuran -->
+            <div class="bg-white rounded-2xl border border-light-outline-variant/60 overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-light-surface-container-low border-b border-light-outline-variant/60 text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant">
+                      <th class="py-3 px-4">ID Hunian</th>
+                      <th class="py-3 px-4">Nama Warga</th>
+                      <th class="py-3 px-4 hidden sm:table-cell">Status Hunian</th>
+                      <th class="py-3 px-4">Periode</th>
+                      <th class="py-3 px-4 text-right">Status Iuran</th>
+                    </tr>
+                  </thead>
+                  <tbody id="warga-iuran-tbody" class="divide-y divide-light-outline-variant/40 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Pagination Warga Server-Side (#11) -->
+            <div id="warga-pagination" class="flex items-center justify-between pt-1"></div>
+          </div>
+
+          <!-- PANEL SUB-TAB 2: DAFTAR MUTASI KAS & BUKTI STRUK (#3 & #10) -->
+          <div id="panel-keu-mutasi" class="hidden space-y-3">
+            <div id="mutasi-kas-list" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 4: LAYANAN SURAT PENGANTAR MANDIRI (#6, #12)               -->
+        <!-- =============================================================== -->
+        <section id="view-surat" class="app-view hidden space-y-6">
+          <div>
+            <h2 class="font-headline font-bold text-2xl text-light-on-surface">Layanan Surat Pengantar Mandiri</h2>
+            <p class="text-xs text-light-on-surface-variant">Ajukan surat pengantar RT secara online dan pantau progres penyelesaiannya</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Form Pengajuan Surat -->
+            <form id="form-surat" onsubmit="submitSuratForm(event)" class="lg:col-span-5 p-5 rounded-2xl bg-white border border-light-outline-variant/60 space-y-4 h-fit">
+              <h3 class="font-headline font-semibold text-lg text-light-on-surface">Formulir Pengajuan Baru</h3>
+
+              <div>
+                <label for="surat-nama" class="block text-xs font-semibold text-light-on-surface mb-1">Nama Lengkap Pemohon *</label>
+                <input type="text" id="surat-nama" required placeholder="Contoh: Budi Santoso" class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm focus:border-light-primary focus:ring-light-primary">
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="surat-blok" class="block text-xs font-semibold text-light-on-surface mb-1">Blok / No Rumah *</label>
+                  <input type="text" id="surat-blok" required placeholder="Contoh: FB06" class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm uppercase font-mono focus:border-light-primary focus:ring-light-primary">
+                </div>
+                <div>
+                  <label for="surat-wa" class="block text-xs font-semibold text-light-on-surface mb-1">No. WhatsApp *</label>
+                  <input type="tel" id="surat-wa" required placeholder="08123456789" class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm font-mono focus:border-light-primary focus:ring-light-primary">
+                </div>
+              </div>
+
+              <div>
+                <label for="surat-jenis" class="block text-xs font-semibold text-light-on-surface mb-1">Jenis Surat Pengantar *</label>
+                <select id="surat-jenis" required class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm focus:border-light-primary focus:ring-light-primary">
+                  <option value="KTP">Pengantar Pembuatan / Perubahan KTP</option>
+                  <option value="KK">Pengantar Kartu Keluarga (KK)</option>
+                  <option value="Domisili" selected>Surat Keterangan Domisili</option>
+                  <option value="SKTM">Surat Keterangan Tidak Mampu (SKTM)</option>
+                  <option value="Nikah">Pengantar Administrasi Nikah (N1-N4)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="surat-keperluan" class="block text-xs font-semibold text-light-on-surface mb-1">Keterangan / Keperluan *</label>
+                <textarea id="surat-keperluan" rows="3" required placeholder="Jelaskan keperluan pengajuan surat..." class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm focus:border-light-primary focus:ring-light-primary"></textarea>
+              </div>
+
+              <button type="submit" id="btn-submit-surat" class="w-full py-3 px-4 rounded-full bg-light-primary hover:bg-light-primary-container text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all">
+                <span class="material-symbols-outlined text-[18px]">send</span>
+                <span>Kirim Pengajuan Surat</span>
+              </button>
+            </form>
+
+            <!-- Daftar Pantau Status Surat (#6) -->
+            <div class="lg:col-span-7 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-headline font-semibold text-lg text-light-on-surface">Pantau Status Pengajuan</h3>
+                <span class="text-xs text-light-on-surface-variant">Nomor WA disamarkan otomatis</span>
+              </div>
+              <div id="surat-status-list" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 5: KOTAK ADUAN & LAPORAN WARGA (#7, #12)                   -->
+        <!-- =============================================================== -->
+        <section id="view-aduan" class="app-view hidden space-y-6">
+          <div>
+            <h2 class="font-headline font-bold text-2xl text-light-on-surface">Kotak Aduan &amp; Laporan Warga</h2>
+            <p class="text-xs text-light-on-surface-variant">Sampaikan keluhan fasilitas lingkungan disertai foto bukti agar segera ditindaklanjuti</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Form Laporan Aduan -->
+            <form id="form-aduan" onsubmit="submitAduanForm(event)" class="lg:col-span-5 p-5 rounded-2xl bg-white border border-light-outline-variant/60 space-y-4 h-fit">
+              <h3 class="font-headline font-semibold text-lg text-light-on-surface">Buat Laporan Baru</h3>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="aduan-nama" class="block text-xs font-semibold text-light-on-surface mb-1">Nama Pelapor *</label>
+                  <input type="text" id="aduan-nama" required placeholder="Nama Anda" class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm focus:border-light-primary focus:ring-light-primary">
+                </div>
+                <div>
+                  <label for="aduan-blok" class="block text-xs font-semibold text-light-on-surface mb-1">Blok Hunian *</label>
+                  <input type="text" id="aduan-blok" required placeholder="Contoh: FD08" class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm uppercase font-mono focus:border-light-primary focus:ring-light-primary">
+                </div>
+              </div>
+
+              <div>
+                <label for="aduan-kategori" class="block text-xs font-semibold text-light-on-surface mb-1">Kategori Keluhan *</label>
+                <select id="aduan-kategori" required class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm focus:border-light-primary focus:ring-light-primary">
+                  <option value="Lampu Jalan">Lampu Jalan / Penerangan</option>
+                  <option value="Sampah">Sampah &amp; Kebersihan</option>
+                  <option value="Keamanan">Keamanan &amp; Ketertiban</option>
+                  <option value="Lainnya">Fasilitas Umum / Lainnya</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="aduan-deskripsi" class="block text-xs font-semibold text-light-on-surface mb-1">Deskripsi Kondisi / Lokasi *</label>
+                <textarea id="aduan-deskripsi" rows="3" required placeholder="Tuliskan detail lokasi dan kendala yang ditemukan..." class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm focus:border-light-primary focus:ring-light-primary"></textarea>
+              </div>
+
+              <!-- Unggah Foto Bukti dari Galeri HP (#7) -->
+              <div>
+                <label for="aduan-foto-input" class="block text-xs font-semibold text-light-on-surface mb-1">Foto Bukti (Opsional)</label>
+                <input type="file" id="aduan-foto-input" accept="image/*" onchange="previewCompressedImage(this, 'aduan-foto-preview', 'aduanFotoBase64')" class="block w-full text-xs text-light-on-surface-variant file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-light-primary/10 file:text-light-primary hover:file:bg-light-primary/20">
+                <img id="aduan-foto-preview" src="" alt="Pratinjau Bukti Aduan" class="hidden mt-2.5 w-full h-36 object-cover rounded-xl border border-light-outline-variant">
+              </div>
+
+              <button type="submit" id="btn-submit-aduan" class="w-full py-3 px-4 rounded-full bg-gold-accent hover:opacity-95 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all">
+                <span class="material-symbols-outlined text-[18px]">report</span>
+                <span>Kirim Laporan Aduan</span>
+              </button>
+            </form>
+
+            <!-- Daftar Pantau Aduan Warga (#7) -->
+            <div class="lg:col-span-7 space-y-3">
+              <h3 class="font-headline font-semibold text-lg text-light-on-surface">Daftar Pantau Laporan Warga</h3>
+              <div id="aduan-status-list" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 6: DIREKTORI PENGURUS & UMKM WARGA (#8)                    -->
+        <!-- =============================================================== -->
+        <section id="view-direktori" class="app-view hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-headline font-bold text-2xl text-light-on-surface">Direktori Pengurus &amp; UMKM Warga</h2>
+              <p class="text-xs text-light-on-surface-variant">Hubungi pengurus RT atau dukung usaha &amp; jasa warga Puri Indah RT62</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <span class="material-symbols-outlined text-[18px] text-light-outline absolute left-3 top-1/2 -translate-y-1/2">search</span>
+              <input type="search" id="dir-search-input" oninput="debounceLoadDirektori()" placeholder="Cari pengurus atau usaha..." class="w-full pl-9 pr-3 py-2 rounded-full bg-white border border-light-outline-variant text-xs focus:border-light-primary focus:ring-light-primary">
+            </div>
+          </div>
+
+          <!-- Filter Tipe Direktori -->
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="setDirTipe('Semua')" data-dirtipe="Semua" class="dir-chip active px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Semua</button>
+            <button type="button" onclick="setDirTipe('Pengurus')" data-dirtipe="Pengurus" class="dir-chip px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Pengurus RT</button>
+            <button type="button" onclick="setDirTipe('UMKM')" data-dirtipe="UMKM" class="dir-chip px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Katalog UMKM</button>
+          </div>
+
+          <div id="direktori-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 7: TOMBOL DARURAT 1-KLIK / PANIC BUTTON (#9)               -->
+        <!-- =============================================================== -->
+        <section id="view-darurat" class="app-view hidden">
+          <div class="relative rounded-[24px] overflow-hidden min-h-[520px] p-5 lg:p-8 flex flex-col justify-between shadow-md border border-red-900/30">
+            <img id="darurat-pos-img" src="assets/bg-pos-rt62.webp" alt="Pos Security RT62 Bahagia" class="absolute inset-0 w-full h-full object-cover">
+            <!-- Lapisan scrim gelap opasitas ~80% sesuai spesifikasi #9 -->
+            <div class="absolute inset-0 bg-[#121316]/80 backdrop-blur-[2px]"></div>
+
+            <div class="relative z-10 space-y-2 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-light-error text-white text-xs font-bold tracking-wide uppercase">
+                <span class="material-symbols-outlined text-[16px]">warning</span>
+                <span>Layanan Siaga &amp; Darurat 24 Jam</span>
+              </div>
+              <h2 class="font-display font-bold text-2xl lg:text-4xl text-white">Tombol Darurat 1-Klik RT62</h2>
+              <p class="text-xs lg:text-sm text-white/85">
+                Gunakan tombol cepat di bawah ini untuk menghubungi petugas Pos Security RT62, Ketua RT, atau layanan kegawatdaruratan terdekat di wilayah Sidoarjo.
+              </p>
+            </div>
+
+            <!-- Grid Kontak Darurat 1-Klik -->
+            <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 my-6">
+              <!-- Satpam / Linmas -->
+              <div class="glass-card-dark rounded-2xl p-4 border-red-400/40 flex flex-col justify-between gap-3">
+                <div>
+                  <span class="text-[11px] font-mono uppercase text-amber-300">Pos Security Blok FB-FC-FD</span>
+                  <h3 class="font-headline font-bold text-lg text-white mt-0.5">Satpam / Linmas RT62</h3>
+                  <p id="darurat-satpam-num" class="font-mono text-xs text-white/75 mt-1">6285731194620</p>
+                </div>
+                <div class="flex gap-2">
+                  <a id="btn-wa-satpam" href="https://wa.me/6285731194620" target="_blank" rel="noopener" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">chat</span>
+                    <span>WhatsApp</span>
+                  </a>
+                  <a id="btn-tel-satpam" href="tel:6285731194620" class="py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[16px]">call</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Ketua RT62 -->
+              <div class="glass-card-dark rounded-2xl p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <span class="text-[11px] font-mono uppercase text-sky-300">Pimpinan Lingkungan</span>
+                  <h3 class="font-headline font-bold text-lg text-white mt-0.5">Ketua RT62 / RW10</h3>
+                  <p id="darurat-ketua-num" class="font-mono text-xs text-white/75 mt-1">6285731194620</p>
+                </div>
+                <div class="flex gap-2">
+                  <a id="btn-wa-ketua" href="https://wa.me/6285731194620" target="_blank" rel="noopener" class="flex-1 py-2.5 px-3 rounded-xl bg-light-primary hover:bg-light-primary-container text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">chat</span>
+                    <span>WhatsApp</span>
+                  </a>
+                  <a id="btn-tel-ketua" href="tel:6285731194620" class="py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[16px]">call</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Pemadam Kebakaran -->
+              <div class="glass-card-dark rounded-2xl p-4 border-red-500/40 flex flex-col justify-between gap-3">
+                <div>
+                  <span class="text-[11px] font-mono uppercase text-rose-300">Kedaruratan Kebakaran</span>
+                  <h3 class="font-headline font-bold text-lg text-white mt-0.5">Damkar Sidoarjo</h3>
+                  <p id="darurat-damkar-num" class="font-mono text-xs text-white/75 mt-1">113</p>
+                </div>
+                <a id="btn-tel-damkar" href="tel:113" class="w-full py-2.5 px-3 rounded-xl bg-light-error hover:bg-red-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px]">local_fire_department</span>
+                  <span>Panggil Damkar</span>
+                </a>
+              </div>
+
+              <!-- Polsek Terdekat -->
+              <div class="glass-card-dark rounded-2xl p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <span class="text-[11px] font-mono uppercase text-amber-300">Kepolisian Sektor</span>
+                  <h3 class="font-headline font-bold text-lg text-white mt-0.5">Polsek Sidoarjo Kota</h3>
+                  <p id="darurat-polsek-num" class="font-mono text-xs text-white/75 mt-1">0318961110</p>
+                </div>
+                <a id="btn-tel-polsek" href="tel:0318961110" class="w-full py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px]">local_police</span>
+                  <span>Telepon Polsek</span>
+                </a>
+              </div>
+
+              <!-- Puskesmas / Ambulans -->
+              <div class="glass-card-dark rounded-2xl p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <span class="text-[11px] font-mono uppercase text-emerald-300">Layanan Kesehatan</span>
+                  <h3 class="font-headline font-bold text-lg text-white mt-0.5">Puskesmas Terdekat</h3>
+                  <p id="darurat-puskesmas-num" class="font-mono text-xs text-white/75 mt-1">0318941051</p>
+                </div>
+                <a id="btn-tel-puskesmas" href="tel:0318941051" class="w-full py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px]">medical_services</span>
+                  <span>Telepon Puskesmas</span>
+                </a>
+              </div>
+            </div>
+
+            <p class="relative z-10 text-[11px] text-white/65 font-mono">
+              Pos Security Puri Indah RT62/RW10 Bahagia — Siaga 24 Jam
+            </p>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 8: PANEL ADMIN CRUD & WHITE-LABEL SETTINGS (#4, #5, #10)   -->
+        <!-- =============================================================== -->
+        <section id="view-admin" class="app-view hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-shell-dark text-white">
+            <div>
+              <span class="text-[11px] font-mono uppercase text-amber-400">Area Pengurus RT62</span>
+              <h2 class="font-headline font-bold text-xl lg:text-2xl">Panel Manajemen Data &amp; White-Label</h2>
+            </div>
+            <button type="button" onclick="logoutAdmin()" class="px-4 py-2 rounded-full bg-red-600/90 hover:bg-red-600 text-white text-xs font-semibold flex items-center gap-1.5 self-start sm:self-auto">
+              <span class="material-symbols-outlined text-[16px]">logout</span>
+              <span>Keluar Admin</span>
+            </button>
+          </div>
+
+          <!-- Tab Navigasi Modul Admin -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <button type="button" onclick="switchAdminTab('warga')" data-admtab="warga" class="adm-tab active px-3.5 py-2 rounded-full text-xs font-semibold shrink-0">Warga &amp; Iuran (94)</button>
+            <button type="button" onclick="switchAdminTab('kas')" data-admtab="kas" class="adm-tab px-3.5 py-2 rounded-full text-xs font-semibold shrink-0">Kas &amp; Nota</button>
+            <button type="button" onclick="switchAdminTab('berita')" data-admtab="berita" class="adm-tab px-3.5 py-2 rounded-full text-xs font-semibold shrink-0">Berita RT</button>
+            <button type="button" onclick="switchAdminTab('layanan')" data-admtab="layanan" class="adm-tab px-3.5 py-2 rounded-full text-xs font-semibold shrink-0">Surat &amp; Aduan</button>
+            <button type="button" onclick="switchAdminTab('direktori')" data-admtab="direktori" class="adm-tab px-3.5 py-2 rounded-full text-xs font-semibold shrink-0">Direktori</button>
+            <button type="button" onclick="switchAdminTab('settings')" data-admtab="settings" class="adm-tab px-3.5 py-2 rounded-full text-xs font-semibold shrink-0">White-Label &amp; Kunci</button>
+          </div>
+
+          <!-- ADMIN SUB-1: DATA WARGA & TOGGLE IURAN (#3 privasi admin, #5) -->
+          <div id="adm-panel-warga" class="adm-panel space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <input type="search" id="adm-warga-search" oninput="renderAdminWargaTable()" placeholder="Cari ID Hunian, Nama, atau No WA..." class="w-full sm:w-72 rounded-full border-light-outline-variant bg-white text-xs px-4 py-2">
+              <button type="button" onclick="openWargaModal()" class="px-4 py-2 rounded-full bg-light-primary text-white text-xs font-semibold flex items-center gap-1.5 self-start">
+                <span class="material-symbols-outlined text-[16px]">person_add</span>
+                <span>Tambah Hunian Warga</span>
+              </button>
+            </div>
+            <div class="bg-white rounded-2xl border border-light-outline-variant/60 overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-light-surface-container-low border-b border-light-outline-variant/60 font-semibold uppercase text-light-on-surface-variant">
+                      <th class="py-3 px-3">ID Hunian</th>
+                      <th class="py-3 px-3">Nama Warga</th>
+                      <th class="py-3 px-3">No. Telp WA</th>
+                      <th class="py-3 px-3">Status</th>
+                      <th class="py-3 px-3">Iuran Bulan Ini</th>
+                      <th class="py-3 px-3 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adm-warga-tbody" class="divide-y divide-light-outline-variant/40"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ADMIN SUB-2: MUTASI KAS & UPLOAD BUKTI NOTA (#5 & #10) -->
+          <div id="adm-panel-kas" class="adm-panel hidden space-y-4">
+            <div class="flex justify-between items-center">
+              <h3 class="font-headline font-semibold text-lg">Kelola Mutasi Kas &amp; Bukti Nota</h3>
+              <button type="button" onclick="openKasModal()" class="px-4 py-2 rounded-full bg-light-secondary text-white text-xs font-semibold flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">add_circle</span>
+                <span>Catat Kas Baru</span>
+              </button>
+            </div>
+            <div id="adm-kas-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- ADMIN SUB-3: BERITA RT (#5) -->
+          <div id="adm-panel-berita" class="adm-panel hidden space-y-4">
+            <div class="flex justify-between items-center">
+              <h3 class="font-headline font-semibold text-lg">Kelola Pengumuman &amp; Berita RT</h3>
+              <button type="button" onclick="openBeritaModal()" class="px-4 py-2 rounded-full bg-light-primary text-white text-xs font-semibold flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">post_add</span>
+                <span>Tulis Berita Baru</span>
+              </button>
+            </div>
+            <div id="adm-berita-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- ADMIN SUB-4: STATUS SURAT & ADUAN (#6 & #7) -->
+          <div id="adm-panel-layanan" class="adm-panel hidden space-y-6">
+            <div class="space-y-3">
+              <h3 class="font-headline font-semibold text-lg">Pengajuan Surat Pengantar Warga</h3>
+              <div id="adm-surat-list" class="space-y-2.5"></div>
+            </div>
+            <div class="space-y-3">
+              <h3 class="font-headline font-semibold text-lg">Laporan Aduan Warga</h3>
+              <div id="adm-aduan-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- ADMIN SUB-5: DIREKTORI PENGURUS & UMKM (#8) -->
+          <div id="adm-panel-direktori" class="adm-panel hidden space-y-4">
+            <div class="flex justify-between items-center">
+              <h3 class="font-headline font-semibold text-lg">Kelola Pengurus &amp; UMKM</h3>
+              <button type="button" onclick="openDirektoriModal()" class="px-4 py-2 rounded-full bg-gold-accent text-white text-xs font-semibold flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">add_business</span>
+                <span>Tambah Direktori</span>
+              </button>
+            </div>
+            <div id="adm-direktori-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- ADMIN SUB-6: PENGATURAN WHITE-LABEL & PASSWORD (#4) -->
+          <form id="adm-panel-settings" onsubmit="submitSettingsForm(event)" class="adm-panel hidden p-5 rounded-2xl bg-white border border-light-outline-variant/60 space-y-4">
+            <h3 class="font-headline font-semibold text-lg">Pengaturan Identitas White-Label &amp; Keamanan</h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Nama Aplikasi</label>
+                <input type="text" id="set-nama-aplikasi" required class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Judul Wilayah</label>
+                <input type="text" id="set-judul-wilayah" required class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold mb-1">Tagline RT</label>
+                <input type="text" id="set-tagline" required class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold mb-1">Alamat Sekretariat</label>
+                <input type="text" id="set-alamat" required class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Nomor WA Darurat / Pengurus Utama (62...)</label>
+                <input type="text" id="set-no-darurat" required class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm font-mono">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Nomor WA Ketua RT (62...)</label>
+                <input type="text" id="set-no-ketua" class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm font-mono">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Nomor WA Pos Satpam (62...)</label>
+                <input type="text" id="set-no-satpam" class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm font-mono">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Ubah Password Admin (Kosongkan jika tetap)</label>
+                <input type="password" id="set-new-password" placeholder="Minimal 4 karakter..." class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm">
+              </div>
+            </div>
+
+            <!-- Unggah Logo & Banner Kustom (#4) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-light-outline-variant/50">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Ganti Logo Aplikasi</label>
+                <input type="file" accept="image/*" onchange="handleAssetFileChange(this, 'logoBase64')" class="block w-full text-xs">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Ganti Banner Beranda (Musholla)</label>
+                <input type="file" accept="image/*" onchange="handleAssetFileChange(this, 'bannerMushollaBase64')" class="block w-full text-xs">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Ganti Latar Darurat (Pos Security)</label>
+                <input type="file" accept="image/*" onchange="handleAssetFileChange(this, 'bannerPosBase64')" class="block w-full text-xs">
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button type="submit" id="btn-save-settings" class="px-6 py-2.5 rounded-full bg-light-primary text-white text-sm font-semibold shadow-sm hover:bg-light-primary-container transition-all">
+                Simpan Pengaturan White-Label
+              </button>
+            </div>
+          </form>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING PILL BOTTOM NAVIGATION UNTUK HP (< 1024px)                   -->
+  <!-- ===================================================================== -->
+  <nav aria-label="Navigasi Bawah HP" class="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-md rounded-full bg-shell-dark/95 backdrop-blur-md px-2 py-1.5 flex items-center justify-between shadow-2xl border border-white/10">
+    <button type="button" onclick="navigateTo('beranda')" data-mnav="beranda" class="m-nav-btn active flex flex-col items-center justify-center w-11 h-11 rounded-full transition-all" aria-label="Beranda">
+      <span class="material-symbols-outlined text-[20px]">home</span>
+    </button>
+    <button type="button" onclick="navigateTo('info')" data-mnav="info" class="m-nav-btn flex flex-col items-center justify-center w-11 h-11 rounded-full transition-all" aria-label="Info">
+      <span class="material-symbols-outlined text-[20px]">campaign</span>
+    </button>
+    <button type="button" onclick="navigateTo('keuangan')" data-mnav="keuangan" class="m-nav-btn flex flex-col items-center justify-center w-11 h-11 rounded-full transition-all" aria-label="Kas & Iuran">
+      <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+    </button>
+    <button type="button" onclick="navigateTo('surat')" data-mnav="surat" class="m-nav-btn flex flex-col items-center justify-center w-11 h-11 rounded-full transition-all" aria-label="Surat">
+      <span class="material-symbols-outlined text-[20px]">description</span>
+    </button>
+    <button type="button" onclick="navigateTo('aduan')" data-mnav="aduan" class="m-nav-btn flex flex-col items-center justify-center w-11 h-11 rounded-full transition-all" aria-label="Aduan">
+      <span class="material-symbols-outlined text-[20px]">report_problem</span>
+    </button>
+    <button type="button" onclick="navigateTo('direktori')" data-mnav="direktori" class="m-nav-btn flex flex-col items-center justify-center w-11 h-11 rounded-full transition-all" aria-label="Direktori">
+      <span class="material-symbols-outlined text-[20px]">groups</span>
+    </button>
+    <button type="button" onclick="navigateTo('darurat')" data-mnav="darurat" class="m-nav-btn flex flex-col items-center justify-center w-11 h-11 rounded-full text-red-400 transition-all" aria-label="Darurat">
+      <span class="material-symbols-outlined text-[20px]">sos</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DIALOGS (LOGIN ADMIN, BACA BERITA, KONFIRMASI WA, CRUD FORMS)   -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal 1: Login Admin (#4) -->
+  <dialog id="modal-login-admin" class="rounded-[24px] bg-white border border-light-outline-variant p-6 max-w-sm w-[calc(100%-2rem)] backdrop:bg-black/60 shadow-2xl">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-10 h-10 rounded-full bg-amber-100 text-gold-accent flex items-center justify-center">
+        <span class="material-symbols-outlined">key</span>
+      </div>
+      <div>
+        <h3 class="font-headline font-bold text-lg text-light-on-surface">Login Pengurus RT62</h3>
+        <p class="text-xs text-light-on-surface-variant">Masukkan password admin untuk akses CRUD</p>
+      </div>
+    </div>
+    <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+      <div>
+        <label for="input-admin-password" class="block text-xs font-semibold mb-1">Password Admin</label>
+        <input type="password" id="input-admin-password" required placeholder="Masukkan password..." class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm">
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-login-admin')" class="px-4 py-2 rounded-full border border-light-outline-variant text-xs font-semibold">Batal</button>
+        <button type="submit" id="btn-login-submit" class="px-5 py-2 rounded-full bg-light-primary text-white text-xs font-semibold">Masuk Panel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal 2: Detail Berita (#2) -->
+  <dialog id="modal-detail-berita" class="rounded-[24px] bg-white border border-light-outline-variant p-0 max-w-xl w-[calc(100%-2rem)] backdrop:bg-black/60 shadow-2xl overflow-hidden">
+    <div id="detail-berita-content"></div>
+  </dialog>
+
+  <!-- Modal 3: Konfirmasi Tiket & Tombol Teruskan ke WhatsApp (#12) -->
+  <dialog id="modal-tiket-wa" class="rounded-[24px] bg-white border border-light-outline-variant p-6 max-w-md w-[calc(100%-2rem)] backdrop:bg-black/60 shadow-2xl">
+    <div class="text-center space-y-3">
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-light-secondary flex items-center justify-center mx-auto">
+        <span class="material-symbols-outlined text-2xl">check_circle</span>
+      </div>
+      <h3 id="tiket-modal-title" class="font-headline font-bold text-xl text-light-on-surface">Tiket Berhasil Dibuat!</h3>
+      <p id="tiket-modal-id" class="font-mono text-sm font-semibold px-3 py-1 rounded-full bg-light-surface-container-low inline-block text-light-primary"></p>
+      <div id="tiket-modal-summary" class="text-left p-3.5 rounded-xl bg-light-surface-container-low text-xs text-light-on-surface whitespace-pre-line font-mono"></div>
+      <div class="flex flex-col sm:flex-row gap-2 pt-2">
+        <a id="btn-forward-wa" href="#" target="_blank" rel="noopener" class="flex-1 py-2.5 px-4 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-[17px]">send</span>
+          <span>Teruskan ke WhatsApp RT</span>
+        </a>
+        <button type="button" onclick="closeModal('modal-tiket-wa')" class="py-2.5 px-4 rounded-full border border-light-outline-variant text-xs font-semibold">Tutup</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal 4: Form CRUD Warga (Admin #5) -->
+  <dialog id="modal-crud-warga" class="rounded-[24px] bg-white border border-light-outline-variant p-6 max-w-md w-[calc(100%-2rem)] backdrop:bg-black/60 shadow-2xl">
+    <h3 id="modal-warga-title" class="font-headline font-bold text-lg mb-4">Data Hunian Warga</h3>
+    <form onsubmit="submitWargaCrud(event)" class="space-y-3">
+      <input type="hidden" id="crud-warga-original-id">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Blok (FA/FB/FC/FD/ED)</label>
+          <input type="text" id="crud-warga-blok" required placeholder="FB" class="w-full rounded-xl border-light-outline-variant text-sm uppercase font-mono">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">ID Hunian</label>
+          <input type="text" id="crud-warga-id" required placeholder="RT62-FB01" class="w-full rounded-xl border-light-outline-variant text-sm uppercase font-mono">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Nama Kepala Keluarga / Warga</label>
+        <input type="text" id="crud-warga-nama" required class="w-full rounded-xl border-light-outline-variant text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">No. Telp WhatsApp (62...)</label>
+        <input type="tel" id="crud-warga-wa" placeholder="628123456789" class="w-full rounded-xl border-light-outline-variant text-sm font-mono">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Status Hunian</label>
+          <select id="crud-warga-status" class="w-full rounded-xl border-light-outline-variant text-sm">
+            <option value="Pemilik">Pemilik</option>
+            <option value="Kontrak">Kontrak</option>
+            <option value="Kosong">Kosong</option>
+            <option value="Tidak Ditempati">Tidak Ditempati</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Status Iuran</label>
+          <select id="crud-warga-iuran" class="w-full rounded-xl border-light-outline-variant text-sm">
+            <option value="Lunas">Lunas</option>
+            <option value="Belum Lunas">Belum Lunas</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-crud-warga')" class="px-4 py-2 rounded-full border border-light-outline-variant text-xs font-semibold">Batal</button>
+        <button type="submit" class="px-5 py-2 rounded-full bg-light-primary text-white text-xs font-semibold">Simpan Data</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal 5: Form CRUD Mutasi Kas & Upload Nota (#5 & #10) -->
+  <dialog id="modal-crud-kas" class="rounded-[24px] bg-white border border-light-outline-variant p-6 max-w-md w-[calc(100%-2rem)] backdrop:bg-black/60 shadow-2xl">
+    <h3 id="modal-kas-title" class="font-headline font-bold text-lg mb-4">Catat Mutasi Kas RT</h3>
+    <form onsubmit="submitKasCrud(event)" class="space-y-3">
+      <input type="hidden" id="crud-kas-id">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Jenis Transaksi</label>
+          <select id="crud-kas-jenis" class="w-full rounded-xl border-light-outline-variant text-sm">
+            <option value="Masuk">Masuk (+)</option>
+            <option value="Keluar">Keluar (-)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tanggal</label>
+          <input type="date" id="crud-kas-tanggal" required class="w-full rounded-xl border-light-outline-variant text-sm font-mono">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Kategori</label>
+          <input type="text" id="crud-kas-kategori" required placeholder="Iuran / Keamanan" class="w-full rounded-xl border-light-outline-variant text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nominal (Rp)</label>
+          <input type="number" id="crud-kas-nominal" required min="1" placeholder="100000" class="w-full rounded-xl border-light-outline-variant text-sm font-mono">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Keterangan Transaksi</label>
+        <input type="text" id="crud-kas-keterangan" required class="w-full rounded-xl border-light-outline-variant text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Unggah Foto Struk / Nota (#10)</label>
+        <input type="file" id="crud-kas-bukti-input" accept="image/*" onchange="previewCompressedImage(this, 'crud-kas-bukti-preview', 'kasBuktiBase64')" class="block w-full text-xs">
+        <input type="hidden" id="crud-kas-bukti-url">
+        <img id="crud-kas-bukti-preview" src="" alt="Pratinjau Nota" class="hidden mt-2 w-full h-32 object-cover rounded-xl border border-light-outline-variant">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-crud-kas')" class="px-4 py-2 rounded-full border border-light-outline-variant text-xs font-semibold">Batal</button>
+        <button type="submit" class="px-5 py-2 rounded-full bg-light-secondary text-white text-xs font-semibold">Simpan Mutasi</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal 6: Form CRUD Berita RT (#5) -->
+  <dialog id="modal-crud-berita" class="rounded-[24px] bg-white border border-light-outline-variant p-6 max-w-lg w-[calc(100%-2rem)] backdrop:bg-black/60 shadow-2xl">
+    <h3 id="modal-berita-title" class="font-headline font-bold text-lg mb-4">Kelola Berita / Pengumuman RT</h3>
+    <form onsubmit="submitBeritaCrud(event)" class="space-y-3">
+      <input type="hidden" id="crud-berita-id">
+      <div>
+        <label class="block text-xs font-semibold mb-1">Judul Pengumuman</label>
+        <input type="text" id="crud-berita-judul" required class="w-full rounded-xl border-light-outline-variant text-sm">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Kategori</label>
+          <select id="crud-berita-kategori" class="w-full rounded-xl border-light-outline-variant text-sm">
+            <option value="Kerja Bakti">Kerja Bakti</option>
+            <option value="Rapat RT">Rapat RT</option>
+            <option value="Posyandu">Posyandu</option>
+            <option value="Keamanan">Keamanan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tanggal</label>
+          <input type="date" id="crud-berita-tanggal" required class="w-full rounded-xl border-light-outline-variant text-sm font-mono">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Ringkasan Singkat</label>
+        <input type="text" id="crud-berita-ringkasan" required class="w-full rounded-xl border-light-outline-variant text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Isi Lengkap Berita</label>
+        <textarea id="crud-berita-isi" rows="4" required class="w-full rounded-xl border-light-outline-variant text-sm"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Foto Kegiatan</label>
+        <input type="file" id="crud-berita-foto-input" accept="image/*" onchange="previewCompressedImage(this, 'crud-berita-foto-preview', 'beritaFotoBase64')" class="block w-full text-xs">
+        <input type="hidden" id="crud-berita-foto-url">
+        <img id="crud-berita-foto-preview" src="" alt="Pratinjau Berita" class="hidden mt-2 w-full h-32 object-cover rounded-xl border border-light-outline-variant">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-crud-berita')" class="px-4 py-2 rounded-full border border-light-outline-variant text-xs font-semibold">Batal</button>
+        <button type="submit" class="px-5 py-2 rounded-full bg-light-primary text-white text-xs font-semibold">Simpan Berita</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal 7: Form CRUD Direktori Pengurus & UMKM (#5 & #8) -->
+  <dialog id="modal-crud-direktori" class="rounded-[24px] bg-white border border-light-outline-variant p-6 max-w-md w-[calc(100%-2rem)] backdrop:bg-black/60 shadow-2xl">
+    <h3 id="modal-dir-title" class="font-headline font-bold text-lg mb-4">Kelola Direktori Pengurus / UMKM</h3>
+    <form onsubmit="submitDirektoriCrud(event)" class="space-y-3">
+      <input type="hidden" id="crud-dir-id">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tipe</label>
+          <select id="crud-dir-tipe" class="w-full rounded-xl border-light-outline-variant text-sm">
+            <option value="Pengurus">Pengurus RT</option>
+            <option value="UMKM">UMKM Warga</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Blok</label>
+          <input type="text" id="crud-dir-blok" required placeholder="FB06" class="w-full rounded-xl border-light-outline-variant text-sm uppercase font-mono">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Nama Pengurus / Nama Usaha</label>
+        <input type="text" id="crud-dir-nama" required class="w-full rounded-xl border-light-outline-variant text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Jabatan / Bidang Usaha</label>
+        <input type="text" id="crud-dir-peran" required placeholder="Ketua RT / Catering" class="w-full rounded-xl border-light-outline-variant text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Nomor WhatsApp (62...)</label>
+        <input type="tel" id="crud-dir-wa" required placeholder="628123456789" class="w-full rounded-xl border-light-outline-variant text-sm font-mono">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Keterangan Singkat</label>
+        <textarea id="crud-dir-ket" rows="2" class="w-full rounded-xl border-light-outline-variant text-sm"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-crud-direktori')" class="px-4 py-2 rounded-full border border-light-outline-variant text-xs font-semibold">Batal</button>
+        <button type="submit" class="px-5 py-2 rounded-full bg-gold-accent text-white text-xs font-semibold">Simpan Direktori</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal Pratinjau Foto Bukti Nota / Aduan -->
+  <dialog id="modal-image-viewer" class="rounded-[24px] bg-shell-dark border border-white/15 p-3 max-w-lg w-[calc(100%-2rem)] backdrop:bg-black/80 shadow-2xl">
+    <div class="flex justify-between items-center pb-2 px-1 text-white">
+      <span id="image-viewer-caption" class="text-xs font-semibold truncate">Pratinjau Lampiran</span>
+      <button type="button" onclick="closeModal('modal-image-viewer')" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+    <img id="image-viewer-src" src="" alt="Lampiran Foto" class="w-full max-h-[75vh] object-contain rounded-xl bg-black">
+  </dialog>
+
+  <!-- Script Aplikasi Utama -->
+  <script src="app.js"></script>
+</body>
+</html>

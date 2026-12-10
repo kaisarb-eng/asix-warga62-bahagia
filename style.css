@@ -1,0 +1,253 @@
+/* Fitur yang dipenuhi: #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11, #12 */
+
+/**
+ * ============================================================================
+ * DESIGN SYSTEM & D-EMBOSSED FROSTED GLASSMORPHISM - ASIX-RT62-BAHAGIA
+ * Palet Warna: Royal Blue (#0047C1 / #155EEF), Emerald Green (#006D30),
+ * Warm Amber Gold (#D97707), Emergency Crimson (#BA1A1A),
+ * Light Canvas (#FAF9FD), Dark Obsidian Shell (#16171A).
+ * ============================================================================
+ */
+
+:root {
+  --rt62-primary: #0047c1;
+  --rt62-primary-container: #155eef;
+  --rt62-secondary: #006d30;
+  --rt62-secondary-container: #92f5a4;
+  --rt62-gold: #d97707;
+  --rt62-tertiary: #7f4300;
+  --rt62-error: #ba1a1a;
+  --rt62-error-container: #ffdad6;
+
+  --rt62-canvas: #faf9fd;
+  --rt62-surface-low: #f4f3f7;
+  --rt62-surface-card: #ffffff;
+  --rt62-on-surface: #1a1b1f;
+  --rt62-on-surface-variant: #434655;
+  --rt62-outline-variant: #c3c6d8;
+
+  --rt62-shell-dark: #16171a;
+  --rt62-shell-elevated: #292a2d;
+  --rt62-on-shell: #f4f3f7;
+  --rt62-shell-muted: #919094;
+}
+
+/* Base Reset & Scrollbar Smoothing */
+html {
+  scroll-behavior: smooth;
+  font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--rt62-shell-dark);
+  color: var(--rt62-on-surface);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ============================================================================
+ * D-EMBOSSED FROSTED GLASSMORPHISM (RINGAN & MOBILE-OPTIMIZED)
+ * ============================================================================ */
+
+/* Kartu Kaca Terang di atas Kanvas Putih/Abu */
+.glass-card-light {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(244, 243, 247, 0.86) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(195, 198, 216, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(26, 27, 31, 0.04),
+    0 6px 18px rgba(22, 23, 26, 0.05);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out, border-color 140ms ease-out;
+}
+
+.glass-card-light:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 10px 24px rgba(0, 71, 193, 0.08);
+}
+
+/* Kartu & Panel Kaca Gelap (Hero Saldo Kas & Kontak Darurat) */
+.glass-card-dark {
+  background: linear-gradient(
+    145deg,
+    rgba(30, 32, 38, 0.78) 0%,
+    rgba(18, 19, 22, 0.86) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.45),
+    0 10px 26px rgba(0, 0, 0, 0.28);
+}
+
+/* Pill Glass Badge di atas Hero Image */
+.glass-pill-dark {
+  background: rgba(22, 23, 26, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Scrim Directional Musholla Al-Ikhlas untuk keterbacaan teks tinggi */
+.hero-scrim-musholla {
+  background: linear-gradient(
+    180deg,
+    rgba(18, 19, 22, 0.25) 0%,
+    rgba(18, 19, 22, 0.62) 48%,
+    rgba(18, 19, 22, 0.90) 100%
+  );
+}
+
+/* ============================================================================
+ * NAVIGASI LAPTOP SIDEBAR & FLOATING PILL MOBILE BOTTOM NAV
+ * ============================================================================ */
+
+/* Tombol Sidebar Laptop */
+.nav-btn {
+  color: var(--rt62-shell-muted);
+}
+
+.nav-btn:hover {
+  color: var(--rt62-on-shell);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.nav-btn.active {
+  background: linear-gradient(135deg, #292a2d 0%, #1f2024 100%);
+  color: #ffb77d;
+  border: 1px solid rgba(255, 183, 125, 0.25);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+/* Tombol Floating Pill Bottom Nav HP */
+.m-nav-btn {
+  color: var(--rt62-on-shell);
+}
+
+.m-nav-btn.active {
+  background-color: #ffffff;
+  color: var(--rt62-shell-dark);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.m-nav-btn[data-mnav="darurat"].active {
+  background-color: var(--rt62-error);
+  color: #ffffff;
+}
+
+/* ============================================================================
+ * FILTER CHIPS, SUB-TABS & STATUS BADGES
+ * ============================================================================ */
+
+.kat-chip,
+.blok-chip,
+.dir-chip,
+.keu-subtab,
+.adm-tab {
+  background-color: var(--rt62-surface-card);
+  color: var(--rt62-on-surface-variant);
+  border: 1px solid rgba(195, 198, 216, 0.75);
+}
+
+.kat-chip:hover,
+.blok-chip:hover,
+.dir-chip:hover,
+.keu-subtab:hover,
+.adm-tab:hover {
+  background-color: var(--rt62-surface-low);
+  color: var(--rt62-on-surface);
+}
+
+.kat-chip.active,
+.blok-chip.active,
+.dir-chip.active,
+.keu-subtab.active,
+.adm-tab.active {
+  background-color: var(--rt62-primary);
+  color: #ffffff;
+  border-color: var(--rt62-primary);
+  box-shadow: 0 3px 10px rgba(0, 71, 193, 0.22);
+}
+
+/* Status Pills */
+.badge-lunas {
+  background-color: #dcfce7;
+  color: #006d30;
+  border: 1px solid #86efac;
+}
+
+.badge-belum {
+  background-color: #fee2e2;
+  color: #ba1a1a;
+  border: 1px solid #fca5a5;
+}
+
+.badge-diproses {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.badge-selesai {
+  background-color: #dcfce7;
+  color: #006d30;
+  border: 1px solid #86efac;
+}
+
+.badge-baru {
+  background-color: #e0e7ff;
+  color: #0047c1;
+  border: 1px solid #a5b4fc;
+}
+
+/* Animasi Transisi Halus View & Dialog */
+.app-view {
+  animation: viewFadeIn 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+dialog::backdrop {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-once {
+  animation: spinSlow 650ms linear infinite;
+}
