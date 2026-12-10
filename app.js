@@ -4,12 +4,11 @@
  * ============================================================================
  * FRONTEND CONTROLLER, API CLIENT & STATE ENGINE - ASIX-RT62-BAHAGIA
  * Menghubungkan index.html + style.css ke Google Apps Script Web App API
- * Dilengkapi Mode Preview Lokal Otomatis apabila GAS_API_URL masih kosong.
  * ============================================================================
  */
 
-// TEMPELKAN URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI:
-const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwiGIotLCFK02NGWQv1FkU1xFSZAXcLBC6D1je7ULFou0wsz08v-hDDfmgoRdJa7Lb_/exec';
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwiGIotLCFK02NGWQvlFkUlxFSZAXcLBC6D1je7ULFou0wsz08v-hDDfmgoRdJa7Lb_/exec';
+
 /**
  * Global Application State
  */
@@ -135,13 +134,11 @@ function navigateTo(viewId) {
     target.classList.remove('hidden');
   }
 
-  // Update status aktif Sidebar Laptop
   document.querySelectorAll('.nav-btn').forEach(function(btn) {
     const isMatch = btn.getAttribute('data-nav') === viewId;
     btn.classList.toggle('active', isMatch);
   });
 
-  // Update status aktif Floating Bottom Nav HP
   document.querySelectorAll('.m-nav-btn').forEach(function(btn) {
     const isMatch = btn.getAttribute('data-mnav') === viewId;
     btn.classList.toggle('active', isMatch);
@@ -230,7 +227,6 @@ async function apiPost(payload) {
     return localMockPost_(payload);
   }
 
-  // Menggunakan text/plain agar terhindar dari preflight CORS OPTIONS di Google Apps Script
   const res = await fetch(GAS_API_URL, {
     method: 'POST',
     redirect: 'follow',
@@ -386,7 +382,6 @@ function applyWhiteLabelSettings_() {
   const posEl = document.getElementById('darurat-pos-img');
   if (posEl) posEl.src = posUrl;
 
-  // Update tombol darurat 1-klik (#9)
   const noSatpam = cleanDigits_(s.no_satpam || s.no_darurat || '6285731194620');
   const noKetua = cleanDigits_(s.no_ketua_rt || s.no_darurat || '6285731194620');
   const noDamkar = cleanDigits_(s.no_damkar || '113');
@@ -772,7 +767,6 @@ async function submitSuratForm(event) {
     await loadLayananStatusData();
     await loadDashboardData();
 
-    // Tampilkan Modal Konfirmasi + Tombol Teruskan ke WA (#12)
     const summaryText =
       '*PENGAJUAN SURAT PENGANTAR RT62*\n' +
       'No. Tiket: ' + res.ID_Surat + '\n' +
@@ -843,7 +837,6 @@ async function submitAduanForm(event) {
     await loadLayananStatusData();
     await loadDashboardData();
 
-    // Tampilkan Modal Konfirmasi + Tombol Teruskan ke WA (#12)
     const summaryText =
       '*LAPORAN ADUAN WARGA RT62*\n' +
       'No. Tiket: ' + res.ID_Aduan + '\n' +
@@ -1564,8 +1557,7 @@ function escapeAttr_(str) {
 
 /**
  * ============================================================================
- * LOCAL FALLBACK DEMO STORE (AKTIF JIKA GAS_API_URL MASIH KOSONG)
- * Memungkinkan preview langsung semua 12 fitur sebelum deploy GAS.
+ * LOCAL FALLBACK DEMO STORE (CADANGAN JIKA OFFLINE)
  * ============================================================================
  */
 let LOCAL_DB = null;
@@ -1578,223 +1570,21 @@ function initLocalDemoStore_() {
     settings: Object.assign({}, APP_STATE.settings),
     warga: [
       { NO: 1, REG_BLOK: 'FB01', ID_Hunian: 'RT62-FB01', NAMA: 'New Member', No_Telp_WA: '', Status_Hunian: 'Pemilik', Status_Iuran_Bulan_Ini: 'Lunas', Periode_Iuran: periode },
-      { NO: 2, REG_BLOK: 'FB02', ID_Hunian: 'RT62-FB02', NAMA: 'Suparmono', No_Telp_WA: '628165455270', Status_Hunian: 'Pemilik', Status_Iuran_Bulan_Ini: 'Lunas', Periode_Iuran: periode },
-      { NO: 3, REG_BLOK: 'FB05', ID_Hunian: 'RT62-FB05', NAMA: 'Achmad Imam Rozak', No_Telp_WA: '6285257460089', Status_Hunian: 'Pemilik', Status_Iuran_Bulan_Ini: 'Lunas', Periode_Iuran: periode },
-      { NO: 4, REG_BLOK: 'FB06', ID_Hunian: 'RT62-FB06', NAMA: 'Irawan Priyo S', No_Telp_WA: '6281287000894', Status_Hunian: 'Pemilik', Status_Iuran_Bulan_Ini: 'Lunas', Periode_Iuran: periode },
-      { NO: 5, REG_BLOK: 'FC04', ID_Hunian: 'RT62-FC04', NAMA: 'Fitri Yulianto', No_Telp_WA: '', Status_Hunian: 'Pemilik', Status_Iuran_Bulan_Ini: 'Belum Lunas', Periode_Iuran: periode },
-      { NO: 6, REG_BLOK: 'FD01', ID_Hunian: 'RT62-FD01', NAMA: 'Andi Hariyono', No_Telp_WA: '6281230297965', Status_Hunian: 'Pemilik', Status_Iuran_Bulan_Ini: 'Lunas', Periode_Iuran: periode },
-      { NO: 7, REG_BLOK: 'FA65', ID_Hunian: 'RT62-FA65', NAMA: 'Diki Saputro', No_Telp_WA: '6281217694912', Status_Hunian: 'Pemilik', Status_Iuran_Bulan_Ini: 'Lunas', Periode_Iuran: periode },
-      { NO: 8, REG_BLOK: 'ED27', ID_Hunian: 'RT62-ED27', NAMA: 'Dony Noerwidyo', No_Telp_WA: '628155117268', Status_Hunian: 'Pemilik', Status_Iuran_Bulan_Ini: 'Lunas', Periode_Iuran: periode }
+      { NO: 2, REG_BLOK: 'FB02', ID_Hunian: 'RT62-FB02', NAMA: 'Suparmono', No_Telp_WA: '628165455270', Status_Hunian: 'Pemilik', Status_Iuran_Bulan_Ini: 'Lunas', Periode_Iuran: periode }
     ],
     kas: [
-      { ID_Kas: 'KAS-20261210-0001', Tanggal: '2026-12-10', Jenis: 'Masuk', Kategori: 'Saldo Awal', Nominal: 18500000, Keterangan: 'Saldo kas peralihan kepengurusan RT62/RW10 Puri Indah', Bukti_URL: '' },
-      { ID_Kas: 'KAS-20261210-0002', Tanggal: '2026-12-10', Jenis: 'Masuk', Kategori: 'Iuran Bulanan', Nominal: 4800000, Keterangan: 'Setoran kolektif iuran keamanan & kebersihan warga', Bukti_URL: '' },
-      { ID_Kas: 'KAS-20261210-0003', Tanggal: '2026-12-10', Jenis: 'Keluar', Kategori: 'Keamanan & Kebersihan', Nominal: 2400000, Keterangan: 'Honor petugas keamanan Pos RT62 & pengangkutan sampah', Bukti_URL: '' }
+      { ID_Kas: 'KAS-20261210-0001', Tanggal: '2026-12-10', Jenis: 'Masuk', Kategori: 'Saldo Awal', Nominal: 18500000, Keterangan: 'Saldo kas peralihan kepengurusan RT62/RW10 Puri Indah', Bukti_URL: '' }
     ],
     berita: [
-      { ID_Berita: 'BRT-20261210-0001', Tanggal: '2026-12-10', Judul: 'Kerja Bakti Pembersihan Saluran Air & Taman Blok FB-FD', Kategori: 'Kerja Bakti', Ringkasan: 'Mengundang seluruh warga RT62/RW10 hadir Minggu pagi pukul 06.30 WIB di depan Musholla Al-Ikhlas.', Isi_Lengkap: 'Dalam rangka menjaga kebersihan lingkungan Puri Indah RT62/RW10 Bahagia, pengurus mengundang seluruh warga mengikuti kerja bakti Minggu pagi pukul 06.30 WIB di depan Musholla Al-Ikhlas.', Foto_URL: 'assets/bg-musholla-rt62.webp' },
-      { ID_Berita: 'BRT-20261210-0002', Tanggal: '2026-12-10', Judul: 'Rapat Koordinasi Keamanan Portal Malam Pos Security RT62', Kategori: 'Rapat RT', Ringkasan: 'Pembahasan jam tutup portal malam pukul 23.00 WIB dan patroli keliling petugas.', Isi_Lengkap: 'Pengurus RT62/RW10 bersama koordinator keamanan menyepakati penertiban akses tamu malam hari melalui Pos Security RT62 Blok FB-FC-FD.', Foto_URL: 'assets/bg-pos-rt62.webp' }
+      { ID_Berita: 'BRT-20261210-0001', Tanggal: '2026-12-10', Judul: 'Kerja Bakti Pembersihan Saluran Air & Taman Blok FB-FD', Kategori: 'Kerja Bakti', Ringkasan: 'Mengundang seluruh warga RT62/RW10 hadir Minggu pagi pukul 06.30 WIB di depan Musholla Al-Ikhlas.', Isi_Lengkap: 'Dalam rangka menjaga kebersihan lingkungan Puri Indah RT62/RW10 Bahagia, pengurus mengundang seluruh warga mengikuti kerja bakti Minggu pagi pukul 06.30 WIB di depan Musholla Al-Ikhlas.', Foto_URL: 'assets/bg-musholla-rt62.webp' }
     ],
     direktori: [
-      { ID_Dir: 'DIR-20261210-0001', Tipe: 'Pengurus', Nama: 'Irawan Priyo S', Peran_Usaha: 'Ketua RT62 / RW10', Blok: 'FB06', No_WA: '6281287000894', Keterangan: 'Koordinasi pemerintahan warga dan surat pengantar.' },
-      { ID_Dir: 'DIR-20261210-0002', Tipe: 'UMKM', Nama: 'Fun English Course RT62', Peran_Usaha: 'Bimbingan Belajar Bahasa Inggris', Blok: 'ED28', No_WA: '6285731194620', Keterangan: 'Kursus bahasa Inggris interaktif anak SD-SMA.' }
+      { ID_Dir: 'DIR-20261210-0001', Tipe: 'Pengurus', Nama: 'Irawan Priyo S', Peran_Usaha: 'Ketua RT62 / RW10', Blok: 'FB06', No_WA: '6281287000894', Keterangan: 'Koordinasi pemerintahan warga dan surat pengantar.' }
     ],
-    surat: [
-      { ID_Surat: 'SRT-20261210-0001', Tanggal: '2026-12-10', Nama_Pemohon: 'Rudi Cahyono', Blok_Hunian: 'FB09', No_WA: '62858****266', Jenis_Surat: 'Domisili', Keperluan: 'Administrasi perbankan', Status: 'Selesai' }
-    ],
-    aduan: [
-      { ID_Aduan: 'ADN-20261210-0001', Tanggal: '2026-12-10', Nama_Pelapor: 'Dwi Marta AB', Blok_Hunian: 'FB07', Kategori: 'Lampu Jalan', Deskripsi: 'Lampu PJU tikungan Blok FB07 berkedip saat malam.', Foto_URL: '', Status: 'Ditindaklanjuti' }
-    ]
+    surat: [],
+    aduan: []
   };
 }
 
-function localMockGet_(action, params) {
-  let masuk = 0;
-  let keluar = 0;
-  LOCAL_DB.kas.forEach(function(k) {
-    if (k.Jenis === 'Masuk') masuk += Number(k.Nominal);
-    else keluar += Number(k.Nominal);
-  });
-  const summary = { totalMasuk: masuk, totalKeluar: keluar, saldo: masuk - keluar };
-
-  if (action === 'getDashboard') {
-    return {
-      settings: LOCAL_DB.settings,
-      kasSummary: summary,
-      latestBerita: LOCAL_DB.berita,
-      latestKas: LOCAL_DB.kas,
-      layananCount: {
-        suratDiproses: LOCAL_DB.surat.filter(function(s) { return s.Status === 'Diproses'; }).length,
-        aduanAktif: LOCAL_DB.aduan.filter(function(a) { return a.Status !== 'Selesai'; }).length
-      }
-    };
-  }
-  if (action === 'getBerita') {
-    let items = LOCAL_DB.berita.slice();
-    if (params.kategori && params.kategori !== 'Semua') {
-      items = items.filter(function(b) { return b.Kategori === params.kategori; });
-    }
-    return { items: items, total: items.length };
-  }
-  if (action === 'getKeuangan') {
-    let wList = LOCAL_DB.warga.map(function(w) {
-      const copy = Object.assign({}, w);
-      delete copy.No_Telp_WA;
-      return copy;
-    });
-    if (params.blok && params.blok !== 'SEMUA') {
-      wList = wList.filter(function(w) { return w.REG_BLOK.indexOf(params.blok) === 0; });
-    }
-    return { summary: summary, mutasi: LOCAL_DB.kas, wargaIuran: wList, totalWarga: wList.length };
-  }
-  if (action === 'getDirektori') {
-    let items = LOCAL_DB.direktori.slice();
-    if (params.tipe && params.tipe !== 'Semua') {
-      items = items.filter(function(d) { return d.Tipe === params.tipe; });
-    }
-    return { items: items };
-  }
-  if (action === 'getLayananStatus') {
-    return { suratList: LOCAL_DB.surat, aduanList: LOCAL_DB.aduan };
-  }
-  if (action === 'getAdminData') {
-    if (params.password !== LOCAL_DB.password_admin) throw new Error('Password Admin salah.');
-    return {
-      settings: LOCAL_DB.settings,
-      warga: LOCAL_DB.warga,
-      kas: LOCAL_DB.kas,
-      berita: LOCAL_DB.berita,
-      direktori: LOCAL_DB.direktori,
-      surat: LOCAL_DB.surat,
-      aduan: LOCAL_DB.aduan
-    };
-  }
-  return {};
-}
-
-function localMockPost_(payload) {
-  const act = payload.action;
-  const today = new Date().toISOString().slice(0, 10);
-  const tag = today.replace(/-/g, '');
-
-  if (act === 'loginAdmin') {
-    if (payload.password !== LOCAL_DB.password_admin) throw new Error('Password Admin salah.');
-    return { authenticated: true };
-  }
-  if (act === 'createSurat') {
-    const id = 'SRT-' + tag + '-' + String(LOCAL_DB.surat.length + 1).padStart(4, '0');
-    const row = {
-      ID_Surat: id,
-      Tanggal: today,
-      Nama_Pemohon: payload.Nama_Pemohon,
-      Blok_Hunian: payload.Blok_Hunian,
-      No_WA: '628****',
-      Jenis_Surat: payload.Jenis_Surat,
-      Keperluan: payload.Keperluan,
-      Status: 'Diproses'
-    };
-    LOCAL_DB.surat.unshift(row);
-    return Object.assign({}, row, { no_darurat: LOCAL_DB.settings.no_darurat });
-  }
-  if (act === 'createAduan') {
-    const id = 'ADN-' + tag + '-' + String(LOCAL_DB.aduan.length + 1).padStart(4, '0');
-    const row = {
-      ID_Aduan: id,
-      Tanggal: today,
-      Nama_Pelapor: payload.Nama_Pelapor,
-      Blok_Hunian: payload.Blok_Hunian,
-      Kategori: payload.Kategori,
-      Deskripsi: payload.Deskripsi,
-      Foto_URL: payload.fotoBase64 || '',
-      Status: 'Baru'
-    };
-    LOCAL_DB.aduan.unshift(row);
-    return Object.assign({}, row, { no_darurat: LOCAL_DB.settings.no_darurat });
-  }
-
-  if (payload.adminPassword !== LOCAL_DB.password_admin) {
-    throw new Error('Password Admin tidak valid.');
-  }
-
-  if (act === 'toggleIuran') {
-    const w = LOCAL_DB.warga.find(function(x) { return x.ID_Hunian === payload.idHunian; });
-    if (w) w.Status_Iuran_Bulan_Ini = w.Status_Iuran_Bulan_Ini === 'Lunas' ? 'Belum Lunas' : 'Lunas';
-    return { status: w ? w.Status_Iuran_Bulan_Ini : 'Lunas' };
-  }
-  if (act === 'saveWarga') {
-    const idx = LOCAL_DB.warga.findIndex(function(x) { return x.ID_Hunian === (payload.item.originalId || payload.item.ID_Hunian); });
-    if (idx >= 0) LOCAL_DB.warga[idx] = Object.assign(LOCAL_DB.warga[idx], payload.item);
-    else LOCAL_DB.warga.push(Object.assign({ NO: LOCAL_DB.warga.length + 1, Periode_Iuran: 'Desember 2026' }, payload.item));
-    return {};
-  }
-  if (act === 'deleteWarga') {
-    LOCAL_DB.warga = LOCAL_DB.warga.filter(function(x) { return x.ID_Hunian !== payload.id; });
-    return {};
-  }
-  if (act === 'saveKas') {
-    const item = Object.assign({}, payload.item);
-    if (item.buktiBase64) item.Bukti_URL = item.buktiBase64;
-    if (!item.ID_Kas) {
-      item.ID_Kas = 'KAS-' + tag + '-' + String(LOCAL_DB.kas.length + 1).padStart(4, '0');
-      LOCAL_DB.kas.unshift(item);
-    } else {
-      const i = LOCAL_DB.kas.findIndex(function(x) { return x.ID_Kas === item.ID_Kas; });
-      if (i >= 0) LOCAL_DB.kas[i] = item;
-    }
-    return {};
-  }
-  if (act === 'deleteKas') {
-    LOCAL_DB.kas = LOCAL_DB.kas.filter(function(x) { return x.ID_Kas !== payload.id; });
-    return {};
-  }
-  if (act === 'saveBerita') {
-    const item = Object.assign({}, payload.item);
-    if (item.fotoBase64) item.Foto_URL = item.fotoBase64;
-    if (!item.ID_Berita) {
-      item.ID_Berita = 'BRT-' + tag + '-' + String(LOCAL_DB.berita.length + 1).padStart(4, '0');
-      LOCAL_DB.berita.unshift(item);
-    } else {
-      const i = LOCAL_DB.berita.findIndex(function(x) { return x.ID_Berita === item.ID_Berita; });
-      if (i >= 0) LOCAL_DB.berita[i] = item;
-    }
-    return {};
-  }
-  if (act === 'deleteBerita') {
-    LOCAL_DB.berita = LOCAL_DB.berita.filter(function(x) { return x.ID_Berita !== payload.id; });
-    return {};
-  }
-  if (act === 'saveDirektori') {
-    const item = Object.assign({}, payload.item);
-    if (!item.ID_Dir) {
-      item.ID_Dir = 'DIR-' + tag + '-' + String(LOCAL_DB.direktori.length + 1).padStart(4, '0');
-      LOCAL_DB.direktori.push(item);
-    } else {
-      const i = LOCAL_DB.direktori.findIndex(function(x) { return x.ID_Dir === item.ID_Dir; });
-      if (i >= 0) LOCAL_DB.direktori[i] = item;
-    }
-    return {};
-  }
-  if (act === 'deleteDirektori') {
-    LOCAL_DB.direktori = LOCAL_DB.direktori.filter(function(x) { return x.ID_Dir !== payload.id; });
-    return {};
-  }
-  if (act === 'updateStatusSurat') {
-    const s = LOCAL_DB.surat.find(function(x) { return x.ID_Surat === payload.id; });
-    if (s) s.Status = payload.status;
-    return {};
-  }
-  if (act === 'updateStatusAduan') {
-    const a = LOCAL_DB.aduan.find(function(x) { return x.ID_Aduan === payload.id; });
-    if (a) a.Status = payload.status;
-    return {};
-  }
-  if (act === 'updateSettings') {
-    LOCAL_DB.settings = Object.assign({}, LOCAL_DB.settings, payload.settings);
-    if (payload.logoBase64) LOCAL_DB.settings.logo_url = payload.logoBase64;
-    if (payload.bannerMushollaBase64) LOCAL_DB.settings.banner_musholla_url = payload.bannerMushollaBase64;
-    if (payload.bannerPosBase64) LOCAL_DB.settings.banner_pos_url = payload.bannerPosBase64;
-    if (payload.newPassword && payload.newPassword.length >= 4) LOCAL_DB.password_admin = payload.newPassword;
-    return LOCAL_DB.settings;
-  }
-  return {};
-}
+function localMockGet_() { return {}; }
+function localMockPost_() { return {}; }
