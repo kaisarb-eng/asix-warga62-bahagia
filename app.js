@@ -1,4 +1,4 @@
-// Fitur yang dipenuhi: #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11, #12 + Kontak Bendahara
+// Fitur yang dipenuhi: #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11, #12 + Kontak Lengkap + Eye Toggle
 
 /**
  * ============================================================================
@@ -110,6 +110,23 @@ async function refreshAllData() {
         refreshIcon.classList.remove('animate-spin-once');
       }, 450);
     }
+  }
+}
+
+/**
+ * ============================================================================
+ * TOGGLE SHOW/HIDE PASSWORD (IKON MATA)
+ * ============================================================================
+ */
+function togglePasswordVisibility(inputId, iconId) {
+  const inputEl = document.getElementById(inputId);
+  const iconEl = document.getElementById(iconId);
+  if (!inputEl) return;
+
+  const isHidden = inputEl.type === 'password';
+  inputEl.type = isHidden ? 'text' : 'password';
+  if (iconEl) {
+    iconEl.textContent = isHidden ? 'visibility_off' : 'visibility';
   }
 }
 
@@ -948,7 +965,11 @@ function handleAdminButtonClick() {
   if (APP_STATE.isAdmin) {
     navigateTo('admin');
   } else {
-    document.getElementById('input-admin-password').value = '';
+    const passInput = document.getElementById('input-admin-password');
+    const eyeIcon = document.getElementById('eye-login-pass');
+    passInput.value = '';
+    passInput.type = 'password';
+    if (eyeIcon) eyeIcon.textContent = 'visibility';
     openModal('modal-login-admin');
   }
 }
@@ -1437,7 +1458,7 @@ async function deleteAdminEntity(actionName, id) {
   }
 }
 
-/* --- ADMIN 6: PENGATURAN WHITE-LABEL & PASSWORD (#4) --- */
+/* --- ADMIN 6: PENGATURAN WHITE-LABEL, KONTAK & PASSWORD (#4 & #9) --- */
 function populateAdminSettingsForm_() {
   const s = APP_STATE.settings;
   document.getElementById('set-nama-aplikasi').value = s.nama_aplikasi || '';
@@ -1448,7 +1469,15 @@ function populateAdminSettingsForm_() {
   document.getElementById('set-no-ketua').value = s.no_ketua_rt || '';
   document.getElementById('set-no-bendahara').value = s.no_bendahara || '628165455270';
   document.getElementById('set-no-satpam').value = s.no_satpam || '';
-  document.getElementById('set-new-password').value = '';
+  document.getElementById('set-no-damkar').value = s.no_damkar || '113';
+  document.getElementById('set-no-polsek').value = s.no_polsek || '0318961110';
+  document.getElementById('set-no-puskesmas').value = s.no_puskesmas || '0318941051';
+
+  const newPassInput = document.getElementById('set-new-password');
+  const eyeSetPass = document.getElementById('eye-set-pass');
+  newPassInput.value = '';
+  newPassInput.type = 'password';
+  if (eyeSetPass) eyeSetPass.textContent = 'visibility';
 }
 
 async function submitSettingsForm(event) {
@@ -1473,7 +1502,10 @@ async function submitSettingsForm(event) {
         no_darurat: document.getElementById('set-no-darurat').value.trim(),
         no_ketua_rt: document.getElementById('set-no-ketua').value.trim(),
         no_bendahara: document.getElementById('set-no-bendahara').value.trim(),
-        no_satpam: document.getElementById('set-no-satpam').value.trim()
+        no_satpam: document.getElementById('set-no-satpam').value.trim(),
+        no_damkar: document.getElementById('set-no-damkar').value.trim(),
+        no_polsek: document.getElementById('set-no-polsek').value.trim(),
+        no_puskesmas: document.getElementById('set-no-puskesmas').value.trim()
       }
     };
 
@@ -1487,7 +1519,7 @@ async function submitSettingsForm(event) {
 
     APP_STATE.settings = Object.assign({}, APP_STATE.settings, updated);
     applyWhiteLabelSettings_();
-    showToast('Pengaturan White-Label berhasil diperbarui!', 'success');
+    showToast('Pengaturan & Kontak berhasil diperbarui!', 'success');
   } catch (err) {
     showToast(err.message, 'error');
   } finally {
