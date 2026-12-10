@@ -1,4 +1,4 @@
-// Fitur yang dipenuhi: #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11, #12
+// Fitur yang dipenuhi: #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11, #12 + Kontak Bendahara
 
 /**
  * ============================================================================
@@ -24,6 +24,7 @@ const APP_STATE = {
     nominal_iuran_bulanan: '100000',
     no_darurat: '6285731194620',
     no_ketua_rt: '6285731194620',
+    no_bendahara: '628165455270',
     no_satpam: '6285731194620',
     no_puskesmas: '0318941051',
     no_damkar: '113',
@@ -384,6 +385,7 @@ function applyWhiteLabelSettings_() {
 
   const noSatpam = cleanDigits_(s.no_satpam || s.no_darurat || '6285731194620');
   const noKetua = cleanDigits_(s.no_ketua_rt || s.no_darurat || '6285731194620');
+  const noBendahara = cleanDigits_(s.no_bendahara || '628165455270');
   const noDamkar = cleanDigits_(s.no_damkar || '113');
   const noPolsek = cleanDigits_(s.no_polsek || '0318961110');
   const noPuskesmas = cleanDigits_(s.no_puskesmas || '0318941051');
@@ -395,6 +397,10 @@ function applyWhiteLabelSettings_() {
   setText_('darurat-ketua-num', noKetua);
   setHref_('btn-wa-ketua', 'https://wa.me/' + noKetua + '?text=' + encodeURIComponent('Halo Ketua RT62, mohon koordinasi segera terkait situasi darurat lingkungan.'));
   setHref_('btn-tel-ketua', 'tel:' + noKetua);
+
+  setText_('darurat-bendahara-num', noBendahara);
+  setHref_('btn-wa-bendahara', 'https://wa.me/' + noBendahara + '?text=' + encodeURIComponent('Assalamualaikum Bendahara RT62, saya warga ingin konfirmasi pembayaran iuran bulanan RT62.'));
+  setHref_('btn-tel-bendahara', 'tel:' + noBendahara);
 
   setText_('darurat-damkar-num', noDamkar);
   setHref_('btn-tel-damkar', 'tel:' + noDamkar);
@@ -1440,6 +1446,7 @@ function populateAdminSettingsForm_() {
   document.getElementById('set-alamat').value = s.alamat_sekretariat || '';
   document.getElementById('set-no-darurat').value = s.no_darurat || '';
   document.getElementById('set-no-ketua').value = s.no_ketua_rt || '';
+  document.getElementById('set-no-bendahara').value = s.no_bendahara || '628165455270';
   document.getElementById('set-no-satpam').value = s.no_satpam || '';
   document.getElementById('set-new-password').value = '';
 }
@@ -1465,6 +1472,7 @@ async function submitSettingsForm(event) {
         alamat_sekretariat: document.getElementById('set-alamat').value.trim(),
         no_darurat: document.getElementById('set-no-darurat').value.trim(),
         no_ketua_rt: document.getElementById('set-no-ketua').value.trim(),
+        no_bendahara: document.getElementById('set-no-bendahara').value.trim(),
         no_satpam: document.getElementById('set-no-satpam').value.trim()
       }
     };
