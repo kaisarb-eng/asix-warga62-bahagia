@@ -1,0 +1,24 @@
+{
+  "name": "asix-rt62-bahagia — Portal Warga RT62/RW10",
+  "short_name": "RT62 Bahagia",
+  "description": "Aplikasi Kas & Info Lingkungan Puri Indah RT62/RW10 Bahagia, Sidoarjo",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#16171A",
+  "theme_color": "#0047C1",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/logo-rt62.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/logo-rt62.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}
