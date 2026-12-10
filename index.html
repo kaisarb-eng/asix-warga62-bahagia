@@ -1,4 +1,4 @@
-<!-- Fitur yang dipenuhi: #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11, #12 + PWA & Favicon + Kontak Bendahara -->
+<!-- Fitur yang dipenuhi: #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11, #12 + PWA & Favicon + Kontak Lengkap + Eye Toggle -->
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -151,7 +151,7 @@
     </aside>
 
     <!-- KANVAS KONTEN UTAMA -->
-    <main class="flex-1 bg-light-surface lg:rounded-[24px] min-h-screen lg:min-h-[calc(100vh-1.5rem)] pb-28 lg:pb-10 overflow-x-clip">
+    <main class="flex-1 bg-light-surface lg:rounded-[24px] min-h-screen lg:min-h-[calc(100vh-1.5rem)] pb-24 lg:pb-10 overflow-x-clip">
 
       <!-- TOP HEADER BAR -->
       <header class="sticky top-0 z-20 bg-light-surface/90 backdrop-blur-md border-b border-light-outline-variant/50 px-4 lg:px-6 py-3 flex items-center justify-between gap-3">
@@ -787,7 +787,7 @@
           </div>
 
           <form id="adm-panel-settings" onsubmit="submitSettingsForm(event)" class="adm-panel hidden p-5 rounded-2xl bg-white border border-light-outline-variant/60 space-y-4">
-            <h3 class="font-headline font-semibold text-lg">Pengaturan Identitas White-Label &amp; Keamanan</h3>
+            <h3 class="font-headline font-semibold text-lg">Pengaturan Identitas, Kontak Darurat &amp; Keamanan</h3>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -807,7 +807,7 @@
                 <input type="text" id="set-alamat" required class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm">
               </div>
               <div>
-                <label class="block text-xs font-semibold mb-1">Nomor WA Darurat / Pengurus Utama (62...)</label>
+                <label class="block text-xs font-semibold mb-1">Nomor WA Pengurus Utama / Tiket (62...)</label>
                 <input type="text" id="set-no-darurat" required class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm font-mono">
               </div>
               <div>
@@ -822,9 +822,26 @@
                 <label class="block text-xs font-semibold mb-1">Nomor WA Pos Satpam (62...)</label>
                 <input type="text" id="set-no-satpam" class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm font-mono">
               </div>
-              <div class="md:col-span-2">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Nomor Telepon Damkar</label>
+                <input type="text" id="set-no-damkar" placeholder="113" class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm font-mono">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Nomor Telepon Polsek</label>
+                <input type="text" id="set-no-polsek" placeholder="0318961110" class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm font-mono">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Nomor Telepon Puskesmas</label>
+                <input type="text" id="set-no-puskesmas" placeholder="0318941051" class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm font-mono">
+              </div>
+              <div>
                 <label class="block text-xs font-semibold mb-1">Ubah Password Admin (Kosongkan jika tetap)</label>
-                <input type="password" id="set-new-password" placeholder="Minimal 4 karakter..." class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm">
+                <div class="relative">
+                  <input type="password" id="set-new-password" placeholder="Minimal 4 karakter..." class="w-full pr-10 rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm">
+                  <button type="button" onclick="togglePasswordVisibility('set-new-password', 'eye-set-pass')" aria-label="Tampilkan atau sembunyikan password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-light-on-surface-variant hover:text-light-on-surface flex items-center">
+                    <span class="material-symbols-outlined text-[20px]" id="eye-set-pass">visibility</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -855,28 +872,28 @@
     </main>
   </div>
 
-  <!-- FLOATING PILL BOTTOM NAVIGATION HP -->
-  <nav aria-label="Navigasi Bawah HP" class="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-md rounded-full bg-shell-dark/95 backdrop-blur-md px-2 py-1.5 flex items-center justify-between shadow-2xl border border-white/10">
-    <button type="button" onclick="navigateTo('beranda')" data-mnav="beranda" class="m-nav-btn active flex flex-col items-center justify-center w-11 h-11 rounded-full transition-all" aria-label="Beranda">
-      <span class="material-symbols-outlined text-[20px]">home</span>
+  <!-- BOTTOM NAVIGATION HP (PENUH UJUNG KE UJUNG & COMPACT) -->
+  <nav aria-label="Navigasi Bawah HP" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 w-full bg-shell-dark/95 backdrop-blur-md px-1.5 py-1.5 flex items-center justify-around shadow-2xl border-t border-white/15">
+    <button type="button" onclick="navigateTo('beranda')" data-mnav="beranda" class="m-nav-btn active flex-1 h-10 flex items-center justify-center transition-all" aria-label="Beranda">
+      <span class="material-symbols-outlined text-[21px]">home</span>
     </button>
-    <button type="button" onclick="navigateTo('info')" data-mnav="info" class="m-nav-btn flex flex-col items-center justify-center w-11 h-11 rounded-full transition-all" aria-label="Info">
-      <span class="material-symbols-outlined text-[20px]">campaign</span>
+    <button type="button" onclick="navigateTo('info')" data-mnav="info" class="m-nav-btn flex-1 h-10 flex items-center justify-center transition-all" aria-label="Info">
+      <span class="material-symbols-outlined text-[21px]">campaign</span>
     </button>
-    <button type="button" onclick="navigateTo('keuangan')" data-mnav="keuangan" class="m-nav-btn flex flex-col items-center justify-center w-11 h-11 rounded-full transition-all" aria-label="Kas & Iuran">
-      <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+    <button type="button" onclick="navigateTo('keuangan')" data-mnav="keuangan" class="m-nav-btn flex-1 h-10 flex items-center justify-center transition-all" aria-label="Kas & Iuran">
+      <span class="material-symbols-outlined text-[21px]">account_balance_wallet</span>
     </button>
-    <button type="button" onclick="navigateTo('surat')" data-mnav="surat" class="m-nav-btn flex flex-col items-center justify-center w-11 h-11 rounded-full transition-all" aria-label="Surat">
-      <span class="material-symbols-outlined text-[20px]">description</span>
+    <button type="button" onclick="navigateTo('surat')" data-mnav="surat" class="m-nav-btn flex-1 h-10 flex items-center justify-center transition-all" aria-label="Surat">
+      <span class="material-symbols-outlined text-[21px]">description</span>
     </button>
-    <button type="button" onclick="navigateTo('aduan')" data-mnav="aduan" class="m-nav-btn flex flex-col items-center justify-center w-11 h-11 rounded-full transition-all" aria-label="Aduan">
-      <span class="material-symbols-outlined text-[20px]">report_problem</span>
+    <button type="button" onclick="navigateTo('aduan')" data-mnav="aduan" class="m-nav-btn flex-1 h-10 flex items-center justify-center transition-all" aria-label="Aduan">
+      <span class="material-symbols-outlined text-[21px]">report_problem</span>
     </button>
-    <button type="button" onclick="navigateTo('direktori')" data-mnav="direktori" class="m-nav-btn flex flex-col items-center justify-center w-11 h-11 rounded-full transition-all" aria-label="Direktori">
-      <span class="material-symbols-outlined text-[20px]">groups</span>
+    <button type="button" onclick="navigateTo('direktori')" data-mnav="direktori" class="m-nav-btn flex-1 h-10 flex items-center justify-center transition-all" aria-label="Direktori">
+      <span class="material-symbols-outlined text-[21px]">groups</span>
     </button>
-    <button type="button" onclick="navigateTo('darurat')" data-mnav="darurat" class="m-nav-btn flex flex-col items-center justify-center w-11 h-11 rounded-full text-red-400 transition-all" aria-label="Darurat">
-      <span class="material-symbols-outlined text-[20px]">sos</span>
+    <button type="button" onclick="navigateTo('darurat')" data-mnav="darurat" class="m-nav-btn flex-1 h-10 flex items-center justify-center text-red-400 transition-all" aria-label="Darurat">
+      <span class="material-symbols-outlined text-[21px]">sos</span>
     </button>
   </nav>
 
@@ -894,7 +911,12 @@
     <form onsubmit="submitAdminLogin(event)" class="space-y-4">
       <div>
         <label for="input-admin-password" class="block text-xs font-semibold mb-1">Password Admin</label>
-        <input type="password" id="input-admin-password" required placeholder="Masukkan password..." class="w-full rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm">
+        <div class="relative">
+          <input type="password" id="input-admin-password" required placeholder="Masukkan password..." class="w-full pr-10 rounded-xl border-light-outline-variant bg-light-surface-container-low text-sm">
+          <button type="button" onclick="togglePasswordVisibility('input-admin-password', 'eye-login-pass')" aria-label="Tampilkan atau sembunyikan password" class="absolute right-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant hover:text-light-on-surface flex items-center">
+            <span class="material-symbols-outlined text-[20px]" id="eye-login-pass">visibility</span>
+          </button>
+        </div>
       </div>
       <div class="flex justify-end gap-2">
         <button type="button" onclick="closeModal('modal-login-admin')" class="px-4 py-2 rounded-full border border-light-outline-variant text-xs font-semibold">Batal</button>
