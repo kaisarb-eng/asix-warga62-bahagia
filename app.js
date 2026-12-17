@@ -8,6 +8,7 @@ const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwiGIotLCFK02NGWQvl
 const APP_STATE = {
   currentView: 'beranda',
   currentKontakTab: 'darurat',
+  adminWargaFilterStatus: 'SEMUA',
   isAdmin: false,
   adminPassword: '',
   settings: {
@@ -806,22 +807,26 @@ function renderWargaIuranTable_() {
   if (!tbody) return;
 
   if (!APP_STATE.wargaIuranItems.length) {
-    tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-base text-light-on-surface-variant">Data hunian tidak ditemukan.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-base text-light-on-surface-variant">Data hunian tidak ditemukan.</td></tr>';
     return;
   }
 
   tbody.innerHTML = APP_STATE.wargaIuranItems.map(function(w) {
     const isLunas = String(w.Status_Iuran_Bulan_Ini).toLowerCase() === 'lunas';
+    const ketText = String(w.Keterangan || '').trim();
     return (
       '<tr class="hover:bg-light-surface-container-low/70 transition-colors">' +
         '<td class="py-3.5 px-2.5 sm:px-4 font-mono font-bold text-sm sm:text-base text-light-primary whitespace-nowrap">' + escapeHtml_(w.ID_Hunian) + '</td>' +
         '<td class="py-3.5 px-2.5 sm:px-4 font-semibold text-sm sm:text-base text-light-on-surface">' + escapeHtml_(w.NAMA) + '</td>' +
         '<td class="py-3.5 px-2.5 sm:px-4 hidden sm:table-cell text-sm text-light-on-surface-variant">' + escapeHtml_(w.Status_Hunian) + '</td>' +
         '<td class="py-3.5 px-2.5 sm:px-4 font-mono text-xs sm:text-sm text-light-on-surface-variant whitespace-nowrap">' + escapeHtml_(w.Periode_Iuran) + '</td>' +
-        '<td class="py-3.5 px-2.5 sm:px-4 text-right whitespace-nowrap">' +
+        '<td class="py-3.5 px-2.5 sm:px-4 whitespace-nowrap">' +
           '<span class="inline-block px-3 py-1 rounded-full text-xs sm:text-sm font-bold ' + (isLunas ? 'badge-lunas' : 'badge-belum') + '">' +
             escapeHtml_(w.Status_Iuran_Bulan_Ini) +
           '</span>' +
+        '</td>' +
+        '<td class="py-3.5 px-2.5 sm:px-4 text-xs sm:text-sm text-light-on-surface-variant min-w-[140px] max-w-[260px] whitespace-normal leading-snug">' +
+          (ketText ? escapeHtml_(ketText) : '<span class="text-light-outline">-</span>') +
         '</td>' +
       '</tr>'
     );
@@ -1222,33 +1227,105 @@ async function loadAdminPanelData() {
   }
 }
 
-/* --- ADMIN 1: WARGA & TOGGLE IURAN --- */
+/* --- ADMIN 1: WARGA, PILL COUNTER FILTER CEPAT, KETERANGAN & FAST TOGGLE (OPTIMISTIC UI) --- */
+function updateAdminWargaCounts_() {
+  const allWarga = APP_STATE.adminData.warga || [];
+  const total = allWarga.length;
+  let lunasCount = 0;
+
+  allWarga.forEach(function(w) {
+    if (String(w.Status_Iuran_Bulan_Ini || '').trim().toLowerCase() === 'lunas') {
+      lunasCount++;
+    }
+  });
+  const belumCount = total - lunasCount;
+
+  setText_('count-warga-lunas', lunasCount);
+  setText_('count-warga-belum', belumCount);
+  setText_('adm-tab-warga-count', total);
+
+  document.querySelectorAll('.count-warga-total').forEach(function(el) {
+    el.textContent = total;
+  });
+
+  const activeFilter = APP_STATE.adminWargaFilterStatus;
+  const pillLunas = document.getElementById('pill-filter-lunas');
+  const pillBelum = document.getElementById('pill-filter-belum');
+  const pillReset = document.getElementById('pill-filter-reset');
+
+  if (pillLunas) {
+    pillLunas.classList.toggle('ring-2', activeFilter === 'Lunas');
+    pillLunas.classList.toggle('ring-emerald-700', activeFilter === 'Lunas');
+    pillLunas.classList.toggle('shadow-md', activeFilter === 'Lunas');
+    pillLunas.classList.toggle('opacity-50', activeFilter === 'Belum Lunas');
+  }
+  if (pillBelum) {
+    pillBelum.classList.toggle('ring-2', activeFilter === 'Belum Lunas');
+    pillBelum.classList.toggle('ring-red-700', activeFilter === 'Belum Lunas');
+    pillBelum.classList.toggle('shadow-md', activeFilter === 'Belum Lunas');
+    pillBelum.classList.toggle('opacity-50', activeFilter === 'Lunas');
+  }
+  if (pillReset) {
+    pillReset.classList.toggle('hidden', activeFilter === 'SEMUA');
+  }
+}
+
+function toggleAdminIuranFilter(statusFilter) {
+  if (statusFilter === 'SEMUA' || APP_STATE.adminWargaFilterStatus === statusFilter) {
+    APP_STATE.adminWargaFilterStatus = 'SEMUA';
+  } else {
+    APP_STATE.adminWargaFilterStatus = statusFilter;
+  }
+  renderAdminWargaTable();
+}
+
 function renderAdminWargaTable() {
   const tbody = document.getElementById('adm-warga-tbody');
   if (!tbody) return;
 
+  updateAdminWargaCounts_();
+
   const q = (document.getElementById('adm-warga-search').value || '').trim().toLowerCase();
+  const statusFilter = APP_STATE.adminWargaFilterStatus;
+
   const list = APP_STATE.adminData.warga.filter(function(w) {
+    const isLunas = String(w.Status_Iuran_Bulan_Ini || '').trim().toLowerCase() === 'lunas';
+    if (statusFilter === 'Lunas' && !isLunas) return false;
+    if (statusFilter === 'Belum Lunas' && isLunas) return false;
+
     if (!q) return true;
     return (
       String(w.ID_Hunian || '').toLowerCase().indexOf(q) !== -1 ||
       String(w.NAMA || '').toLowerCase().indexOf(q) !== -1 ||
-      String(w.No_Telp_WA || '').toLowerCase().indexOf(q) !== -1
+      String(w.No_Telp_WA || '').toLowerCase().indexOf(q) !== -1 ||
+      String(w.Keterangan || '').toLowerCase().indexOf(q) !== -1
     );
   });
 
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-sm text-light-on-surface-variant">Tidak ada data hunian sesuai filter saat ini.</td></tr>';
+    return;
+  }
+
   tbody.innerHTML = list.map(function(w) {
-    const isLunas = String(w.Status_Iuran_Bulan_Ini).toLowerCase() === 'lunas';
+    const isLunas = String(w.Status_Iuran_Bulan_Ini || '').trim().toLowerCase() === 'lunas';
+    const ketVal = String(w.Keterangan || '').trim();
     return (
-      '<tr class="hover:bg-light-surface-container-low/70">' +
+      '<tr class="hover:bg-light-surface-container-low/70 align-top">' +
         '<td class="py-3 px-3 font-mono font-bold text-light-primary whitespace-nowrap">' + escapeHtml_(w.ID_Hunian) + '</td>' +
         '<td class="py-3 px-3 font-semibold">' + escapeHtml_(w.NAMA) + '</td>' +
         '<td class="py-3 px-3 font-mono text-light-on-surface-variant whitespace-nowrap">' + escapeHtml_(w.No_Telp_WA || '-') + '</td>' +
         '<td class="py-3 px-3 whitespace-nowrap">' + escapeHtml_(w.Status_Hunian) + '</td>' +
         '<td class="py-3 px-3 whitespace-nowrap">' +
-          '<button type="button" onclick="toggleWargaIuran(\'' + escapeAttr_(w.ID_Hunian) + '\')" title="Klik untuk ubah status Lunas/Belum Lunas" class="px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-transform active:scale-95 ' + (isLunas ? 'badge-lunas' : 'badge-belum') + '">' +
+          '<button type="button" onclick="toggleWargaIuran(\'' + escapeAttr_(w.ID_Hunian) + '\')" title="Klik untuk ubah status Lunas/Belum Lunas secara instan" class="px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-transform active:scale-95 ' + (isLunas ? 'badge-lunas' : 'badge-belum') + '">' +
             escapeHtml_(w.Status_Iuran_Bulan_Ini) + ' ↻' +
           '</button>' +
+        '</td>' +
+        '<td class="py-2.5 px-3 min-w-[220px]">' +
+          '<div class="flex flex-col gap-1">' +
+            '<textarea rows="2" data-orig="' + escapeHtml_(ketVal) + '" onblur="saveWargaKeterangan(\'' + escapeAttr_(w.ID_Hunian) + '\', this)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===\'Enter\'){this.blur();}" placeholder="Contoh: Okt-Des / Bayar 3 bln..." class="w-full min-w-[200px] rounded-xl border-light-outline-variant bg-light-surface-container-low focus:bg-white text-xs sm:text-sm py-1.5 px-2.5 leading-snug resize-y focus:border-light-primary focus:ring-light-primary">' + escapeHtml_(ketVal) + '</textarea>' +
+            '<span class="ket-save-status text-[11px] font-bold hidden"></span>' +
+          '</div>' +
         '</td>' +
         '<td class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">' +
           '<button type="button" onclick="openWargaModal(\'' + escapeAttr_(w.ID_Hunian) + '\')" class="px-3 py-1.5 rounded-lg bg-light-surface-container-low hover:bg-light-primary hover:text-white text-xs font-bold">Edit</button>' +
@@ -1260,17 +1337,102 @@ function renderAdminWargaTable() {
 }
 
 async function toggleWargaIuran(idHunian) {
+  const adminItem = APP_STATE.adminData.warga.find(function(w) { return w.ID_Hunian === idHunian; });
+  if (!adminItem) return;
+
+  const prevStatus = adminItem.Status_Iuran_Bulan_Ini;
+  const nextStatus = String(prevStatus || '').trim().toLowerCase() === 'lunas' ? 'Belum Lunas' : 'Lunas';
+
+  // 1. OPTIMISTIC UI: Langsung ubah tampilan & angka pill counter seketika (0 detik)
+  adminItem.Status_Iuran_Bulan_Ini = nextStatus;
+
+  const publicItem = APP_STATE.wargaIuranItems.find(function(w) { return w.ID_Hunian === idHunian; });
+  if (publicItem) {
+    publicItem.Status_Iuran_Bulan_Ini = nextStatus;
+  }
+
+  renderAdminWargaTable();
+  renderWargaIuranTable_();
+
+  // 2. Simpan ke Google Sheets di latar belakang
   try {
     const res = await apiPost({
       action: 'toggleIuran',
       adminPassword: APP_STATE.adminPassword,
-      idHunian: idHunian
+      idHunian: idHunian,
+      status: nextStatus
     });
-    showToast('Iuran ' + idHunian + ' diubah menjadi ' + res.status, 'success');
-    await loadAdminPanelData();
-    await loadKeuanganData();
+    if (res && res.periode) {
+      adminItem.Periode_Iuran = res.periode;
+      if (publicItem) publicItem.Periode_Iuran = res.periode;
+    }
+    showToast(idHunian + ' → ' + nextStatus + ' (Tersimpan)', 'success');
   } catch (err) {
-    showToast(err.message, 'error');
+    // 3. Rollback otomatis jika internet/server gagal
+    adminItem.Status_Iuran_Bulan_Ini = prevStatus;
+    if (publicItem) {
+      publicItem.Status_Iuran_Bulan_Ini = prevStatus;
+    }
+    renderAdminWargaTable();
+    renderWargaIuranTable_();
+    showToast('Gagal menyimpan status ' + idHunian + ': ' + err.message, 'error');
+  }
+}
+
+async function saveWargaKeterangan(idHunian, textareaEl) {
+  if (!textareaEl) return;
+  const newVal = String(textareaEl.value || '').trim();
+  const oldVal = String(textareaEl.getAttribute('data-orig') || '').trim();
+
+  if (newVal === oldVal) return;
+
+  const statusEl = textareaEl.parentElement ? textareaEl.parentElement.querySelector('.ket-save-status') : null;
+  const adminItem = APP_STATE.adminData.warga.find(function(w) { return w.ID_Hunian === idHunian; });
+  const publicItem = APP_STATE.wargaIuranItems.find(function(w) { return w.ID_Hunian === idHunian; });
+
+  // Optimistic update lokal
+  textareaEl.setAttribute('data-orig', newVal);
+  if (adminItem) adminItem.Keterangan = newVal;
+  if (publicItem) {
+    publicItem.Keterangan = newVal;
+    renderWargaIuranTable_();
+  }
+
+  if (statusEl) {
+    statusEl.textContent = 'Menyimpan...';
+    statusEl.className = 'ket-save-status text-[11px] font-bold text-amber-700';
+  }
+
+  try {
+    await apiPost({
+      action: 'updateKeteranganWarga',
+      adminPassword: APP_STATE.adminPassword,
+      idHunian: idHunian,
+      keterangan: newVal
+    });
+    if (statusEl) {
+      statusEl.textContent = '✓ Tersimpan';
+      statusEl.className = 'ket-save-status text-[11px] font-bold text-light-secondary';
+      setTimeout(function() {
+        if (statusEl.textContent === '✓ Tersimpan') {
+          statusEl.classList.add('hidden');
+        }
+      }, 2200);
+    }
+  } catch (err) {
+    // Rollback jika gagal
+    textareaEl.value = oldVal;
+    textareaEl.setAttribute('data-orig', oldVal);
+    if (adminItem) adminItem.Keterangan = oldVal;
+    if (publicItem) {
+      publicItem.Keterangan = oldVal;
+      renderWargaIuranTable_();
+    }
+    if (statusEl) {
+      statusEl.textContent = 'Gagal menyimpan';
+      statusEl.className = 'ket-save-status text-[11px] font-bold text-light-error';
+    }
+    showToast('Gagal menyimpan keterangan ' + idHunian + ': ' + err.message, 'error');
   }
 }
 
@@ -1287,6 +1449,7 @@ function openWargaModal(idHunian) {
   document.getElementById('crud-warga-wa').value = existing ? (existing.No_Telp_WA || '') : '';
   document.getElementById('crud-warga-status').value = existing ? existing.Status_Hunian : 'Pemilik';
   document.getElementById('crud-warga-iuran').value = existing ? existing.Status_Iuran_Bulan_Ini : 'Belum Lunas';
+  document.getElementById('crud-warga-keterangan').value = existing ? (existing.Keterangan || '') : '';
 
   openModal('modal-crud-warga');
 }
@@ -1304,7 +1467,8 @@ async function submitWargaCrud(event) {
         NAMA: document.getElementById('crud-warga-nama').value.trim(),
         No_Telp_WA: document.getElementById('crud-warga-wa').value.trim(),
         Status_Hunian: document.getElementById('crud-warga-status').value,
-        Status_Iuran_Bulan_Ini: document.getElementById('crud-warga-iuran').value
+        Status_Iuran_Bulan_Ini: document.getElementById('crud-warga-iuran').value,
+        Keterangan: document.getElementById('crud-warga-keterangan').value.trim()
       }
     });
     closeModal('modal-crud-warga');
