@@ -1,4 +1,4 @@
-// Fitur yang dipenuhi: #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11, #12 + Kontak Lengkap + Eye Toggle
+// Fitur yang dipenuhi: #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11, #12 + Ramah Usia 50+ + Tema Warna Auto-Kontras + Running Text + Perbaikan Tombol Admin HP
 
 /**
  * ============================================================================
@@ -31,7 +31,10 @@ const APP_STATE = {
     no_polsek: '0318961110',
     logo_url: 'assets/logo-rt62.webp',
     banner_musholla_url: 'assets/bg-musholla-rt62.webp',
-    banner_pos_url: 'assets/bg-pos-rt62.webp'
+    banner_pos_url: 'assets/bg-pos-rt62.webp',
+    warna_tema: '#0047C1',
+    running_text: 'Selamat datang di Portal Digital Asix-Warga62-Bahagia Puri Indah RT62/RW10 Sidoarjo • Mari jaga kebersihan, keamanan, dan kerukunan warga bersama!',
+    running_text_active: 'true'
   },
   kasSummary: { totalMasuk: 0, totalKeluar: 0, saldo: 0 },
   beritaFilter: { kategori: 'Semua', search: '', limit: 6, offset: 0, total: 0 },
@@ -70,7 +73,9 @@ let debounceTimers = {};
  */
 document.addEventListener('DOMContentLoaded', function() {
   initLocalDemoStore_();
+  applyThemeColor_(APP_STATE.settings.warna_tema);
   updateSyncBadge_();
+  updateAdminUiState_();
   refreshAllData();
 });
 
@@ -79,11 +84,11 @@ function updateSyncBadge_() {
   if (!badge) return;
   if (!GAS_API_URL) {
     badge.innerHTML =
-      '<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>' +
+      '<span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>' +
       '<span class="truncate" title="Isi konstanta GAS_API_URL di app.js untuk sinkronisasi online">Mode Preview Lokal</span>';
   } else {
     badge.innerHTML =
-      '<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>' +
+      '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>' +
       '<span class="truncate">Terhubung Google Sheets</span>';
   }
 }
@@ -111,6 +116,81 @@ async function refreshAllData() {
       }, 450);
     }
   }
+}
+
+/**
+ * ============================================================================
+ * ENGINE WARNA TEMA DINAMIS + AUTO-KONTRAS
+ * ============================================================================
+ */
+function normalizeHexColor_(hex) {
+  const clean = String(hex || '').trim();
+  if (/^#[0-9A-Fa-f]{6}$/.test(clean)) return clean.toUpperCase();
+  return '#0047C1';
+}
+
+function hexToRgb_(hex) {
+  const clean = normalizeHexColor_(hex).replace('#', '');
+  return {
+    r: parseInt(clean.substring(0, 2), 16),
+    g: parseInt(clean.substring(2, 4), 16),
+    b: parseInt(clean.substring(4, 6), 16)
+  };
+}
+
+function getAutoContrastText_(hex) {
+  const rgb = hexToRgb_(hex);
+  const yiq = ((rgb.r * 299) + (rgb.g * 587) + (rgb.b * 114)) / 1000;
+  return yiq >= 155 ? '#111318' : '#FFFFFF';
+}
+
+function adjustColorBrightness_(hex, amount) {
+  const rgb = hexToRgb_(hex);
+  const clamp = function(v) { return Math.max(0, Math.min(255, v)); };
+  const r = clamp(rgb.r + amount);
+  const g = clamp(rgb.g + amount);
+  const b = clamp(rgb.b + amount);
+  return '#' + [r, g, b].map(function(v) {
+    return v.toString(16).padStart(2, '0');
+  }).join('').toUpperCase();
+}
+
+function applyThemeColor_(hexColor) {
+  const primary = normalizeHexColor_(hexColor);
+  const rgb = hexToRgb_(primary);
+  const onPrimary = getAutoContrastText_(primary);
+  const container = adjustColorBrightness_(primary, 22);
+  const soft = 'rgba(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ', 0.13)';
+
+  const root = document.documentElement;
+  root.style.setProperty('--rt62-primary', primary);
+  root.style.setProperty('--rt62-primary-container', container);
+  root.style.setProperty('--rt62-on-primary', onPrimary);
+  root.style.setProperty('--rt62-primary-soft', soft);
+
+  highlightActiveThemeSwatch_(primary);
+}
+
+function highlightActiveThemeSwatch_(hexColor) {
+  const upper = normalizeHexColor_(hexColor);
+  document.querySelectorAll('.theme-swatch').forEach(function(btn) {
+    const swatchHex = String(btn.getAttribute('data-theme-color') || '').toUpperCase();
+    btn.classList.toggle('selected', swatchHex === upper);
+  });
+}
+
+function previewThemeColor(hexColor) {
+  const normalized = normalizeHexColor_(hexColor);
+  const hexLabel = document.getElementById('set-warna-tema-hex');
+  if (hexLabel) hexLabel.textContent = normalized;
+  applyThemeColor_(normalized);
+}
+
+function selectPresetTheme(hexColor) {
+  const normalized = normalizeHexColor_(hexColor);
+  const picker = document.getElementById('set-warna-tema');
+  if (picker) picker.value = normalized;
+  previewThemeColor(normalized);
 }
 
 /**
@@ -162,6 +242,7 @@ function navigateTo(viewId) {
     btn.classList.toggle('active', isMatch);
   });
 
+  updateAdminUiState_();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -198,10 +279,10 @@ function showToast(message, type) {
   const cls = palette[type] || palette.info;
 
   const toast = document.createElement('div');
-  toast.className = 'pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-medium flex items-center justify-between gap-3 transition-all ' + cls;
+  toast.className = 'pointer-events-auto px-4 py-3.5 rounded-2xl border shadow-xl text-sm font-semibold flex items-center justify-between gap-3 transition-all ' + cls;
   toast.innerHTML =
     '<span>' + escapeHtml_(message) + '</span>' +
-    '<button type="button" onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100 font-bold">✕</button>';
+    '<button type="button" onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 font-bold text-base">✕</button>';
 
   container.appendChild(toast);
   setTimeout(function() {
@@ -344,7 +425,7 @@ async function handleAssetFileChange(inputEl, stateUploadKey) {
 
 /**
  * ============================================================================
- * FITUR #1: BERANDA & IDENTITAS DINAMIS WHITE-LABEL
+ * FITUR #1: BERANDA, IDENTITAS DINAMIS, TEMA WARNA & RUNNING TEXT
  * ============================================================================
  */
 async function loadDashboardData() {
@@ -379,6 +460,23 @@ function applyWhiteLabelSettings_() {
   const logoUrl = s.logo_url || 'assets/logo-rt62.webp';
   const mushollaUrl = s.banner_musholla_url || 'assets/bg-musholla-rt62.webp';
   const posUrl = s.banner_pos_url || 'assets/bg-pos-rt62.webp';
+
+  // Terapkan Tema Warna Dinamis
+  applyThemeColor_(s.warna_tema || '#0047C1');
+
+  // Terapkan Running Text
+  const rtBar = document.getElementById('running-text-bar');
+  const rtDisplay = document.getElementById('running-text-display');
+  const rtText = String(s.running_text || '').trim();
+  const rtActive = String(s.running_text_active !== undefined ? s.running_text_active : 'true').toLowerCase() !== 'false';
+  if (rtBar && rtDisplay) {
+    if (rtActive && rtText) {
+      rtDisplay.textContent = rtText;
+      rtBar.classList.remove('hidden');
+    } else {
+      rtBar.classList.add('hidden');
+    }
+  }
 
   document.title = appName + ' — ' + wilayah;
   setText_('sidebar-app-name', appName);
@@ -445,23 +543,23 @@ function renderBerandaBerita_(items) {
   if (!container) return;
 
   if (!items.length) {
-    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/60 text-center text-xs text-light-on-surface-variant">Belum ada pengumuman terbaru.</div>';
+    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/70 text-center text-sm text-light-on-surface-variant">Belum ada pengumuman terbaru.</div>';
     return;
   }
 
   container.innerHTML = items.slice(0, 3).map(function(b) {
     return (
-      '<article onclick="openBeritaDetail(\'' + escapeAttr_(b.ID_Berita) + '\')" class="cursor-pointer p-4 rounded-2xl bg-white border border-light-outline-variant/60 hover:border-light-primary transition-all flex gap-3.5 items-start">' +
+      '<article onclick="openBeritaDetail(\'' + escapeAttr_(b.ID_Berita) + '\')" class="cursor-pointer p-4 rounded-2xl bg-white border border-light-outline-variant/70 hover:border-light-primary transition-all flex gap-3.5 items-start shadow-sm">' +
         (b.Foto_URL
-          ? '<img src="' + escapeAttr_(b.Foto_URL) + '" alt="" class="w-20 h-20 rounded-xl object-cover shrink-0 bg-light-surface-container">'
-          : '<div class="w-20 h-20 rounded-xl bg-light-primary/10 text-light-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined">campaign</span></div>') +
+          ? '<img src="' + escapeAttr_(b.Foto_URL) + '" alt="" class="w-22 h-22 w-20 h-20 rounded-xl object-cover shrink-0 bg-light-surface-container">'
+          : '<div class="w-20 h-20 rounded-xl bg-light-primary/10 text-light-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[30px]">campaign</span></div>') +
         '<div class="min-w-0 flex-1">' +
-          '<div class="flex items-center gap-2 mb-1">' +
-            '<span class="px-2.5 py-0.5 rounded-full bg-light-primary/10 text-light-primary text-[11px] font-semibold">' + escapeHtml_(b.Kategori) + '</span>' +
-            '<span class="font-mono text-[11px] text-light-on-surface-variant">' + escapeHtml_(b.Tanggal) + '</span>' +
+          '<div class="flex items-center gap-2 mb-1 flex-wrap">' +
+            '<span class="px-3 py-0.5 rounded-full bg-light-primary/10 text-light-primary text-xs font-bold">' + escapeHtml_(b.Kategori) + '</span>' +
+            '<span class="font-mono text-xs text-light-on-surface-variant font-medium">' + escapeHtml_(b.Tanggal) + '</span>' +
           '</div>' +
-          '<h4 class="font-headline font-bold text-base text-light-on-surface line-clamp-1">' + escapeHtml_(b.Judul) + '</h4>' +
-          '<p class="text-xs text-light-on-surface-variant line-clamp-2 mt-0.5">' + escapeHtml_(b.Ringkasan) + '</p>' +
+          '<h4 class="font-headline font-bold text-lg text-light-on-surface line-clamp-2 leading-snug">' + escapeHtml_(b.Judul) + '</h4>' +
+          '<p class="text-sm text-light-on-surface-variant line-clamp-2 mt-1">' + escapeHtml_(b.Ringkasan) + '</p>' +
         '</div>' +
       '</article>'
     );
@@ -473,19 +571,19 @@ function renderBerandaKas_(items) {
   if (!container) return;
 
   if (!items.length) {
-    container.innerHTML = '<p class="py-4 text-center text-xs text-light-on-surface-variant">Belum ada transaksi kas.</p>';
+    container.innerHTML = '<p class="py-4 text-center text-sm text-light-on-surface-variant">Belum ada transaksi kas.</p>';
     return;
   }
 
   container.innerHTML = items.slice(0, 4).map(function(k) {
     const isMasuk = String(k.Jenis).toLowerCase() === 'masuk';
     return (
-      '<div class="py-2.5 flex items-center justify-between gap-3">' +
+      '<div class="py-3 flex items-center justify-between gap-3">' +
         '<div class="min-w-0">' +
-          '<p class="text-xs font-semibold text-light-on-surface truncate">' + escapeHtml_(k.Keterangan) + '</p>' +
-          '<p class="font-mono text-[11px] text-light-on-surface-variant">' + escapeHtml_(k.Tanggal) + ' • ' + escapeHtml_(k.Kategori) + '</p>' +
+          '<p class="text-sm font-bold text-light-on-surface truncate">' + escapeHtml_(k.Keterangan) + '</p>' +
+          '<p class="font-mono text-xs text-light-on-surface-variant mt-0.5">' + escapeHtml_(k.Tanggal) + ' • ' + escapeHtml_(k.Kategori) + '</p>' +
         '</div>' +
-        '<span class="font-mono font-semibold text-xs tabular-nums shrink-0 ' + (isMasuk ? 'text-light-secondary' : 'text-light-error') + '">' +
+        '<span class="font-mono font-bold text-sm sm:text-base tabular-nums shrink-0 ' + (isMasuk ? 'text-light-secondary' : 'text-light-error') + '">' +
           (isMasuk ? '+' : '-') + formatRupiah_(k.Nominal) +
         '</span>' +
       '</div>'
@@ -545,28 +643,28 @@ function renderBeritaGrid_() {
   if (!grid) return;
 
   if (!APP_STATE.beritaItems.length) {
-    grid.innerHTML = '<div class="col-span-full p-8 rounded-2xl bg-white border border-light-outline-variant/60 text-center text-sm text-light-on-surface-variant">Tidak ada pengumuman yang sesuai filter pencarian.</div>';
+    grid.innerHTML = '<div class="col-span-full p-8 rounded-2xl bg-white border border-light-outline-variant/70 text-center text-base text-light-on-surface-variant">Tidak ada pengumuman yang sesuai filter pencarian.</div>';
     return;
   }
 
   grid.innerHTML = APP_STATE.beritaItems.map(function(b) {
     return (
-      '<article class="rounded-2xl bg-white border border-light-outline-variant/60 overflow-hidden flex flex-col justify-between shadow-sm hover:border-light-primary transition-all">' +
+      '<article class="rounded-2xl bg-white border border-light-outline-variant/70 overflow-hidden flex flex-col justify-between shadow-sm hover:border-light-primary transition-all">' +
         '<div>' +
           (b.Foto_URL
-            ? '<img src="' + escapeAttr_(b.Foto_URL) + '" alt="' + escapeAttr_(b.Judul) + '" class="w-full h-44 object-cover bg-light-surface-container">'
-            : '<div class="w-full h-36 bg-gradient-to-r from-light-primary to-light-primary-container flex items-center justify-center text-white"><span class="material-symbols-outlined text-4xl">campaign</span></div>') +
-          '<div class="p-4 space-y-2">' +
+            ? '<img src="' + escapeAttr_(b.Foto_URL) + '" alt="' + escapeAttr_(b.Judul) + '" class="w-full h-48 object-cover bg-light-surface-container">'
+            : '<div class="w-full h-40 bg-light-primary flex items-center justify-center text-white"><span class="material-symbols-outlined text-5xl">campaign</span></div>') +
+          '<div class="p-4 sm:p-5 space-y-2.5">' +
             '<div class="flex items-center justify-between gap-2">' +
-              '<span class="px-2.5 py-0.5 rounded-full bg-light-primary/10 text-light-primary text-[11px] font-semibold">' + escapeHtml_(b.Kategori) + '</span>' +
-              '<span class="font-mono text-[11px] text-light-on-surface-variant">' + escapeHtml_(b.Tanggal) + '</span>' +
+              '<span class="px-3 py-1 rounded-full bg-light-primary/10 text-light-primary text-xs font-bold">' + escapeHtml_(b.Kategori) + '</span>' +
+              '<span class="font-mono text-xs text-light-on-surface-variant font-semibold">' + escapeHtml_(b.Tanggal) + '</span>' +
             '</div>' +
-            '<h3 class="font-headline font-bold text-lg text-light-on-surface leading-snug">' + escapeHtml_(b.Judul) + '</h3>' +
-            '<p class="text-xs text-light-on-surface-variant line-clamp-3">' + escapeHtml_(b.Ringkasan) + '</p>' +
+            '<h3 class="font-headline font-bold text-xl text-light-on-surface leading-snug">' + escapeHtml_(b.Judul) + '</h3>' +
+            '<p class="text-sm text-light-on-surface-variant line-clamp-3">' + escapeHtml_(b.Ringkasan) + '</p>' +
           '</div>' +
         '</div>' +
-        '<div class="px-4 pb-4 pt-1">' +
-          '<button type="button" onclick="openBeritaDetail(\'' + escapeAttr_(b.ID_Berita) + '\')" class="w-full py-2 px-3 rounded-full bg-light-surface-container-low hover:bg-light-primary hover:text-white text-light-primary text-xs font-semibold transition-colors">Baca Selengkapnya</button>' +
+        '<div class="px-4 sm:px-5 pb-4 pt-1">' +
+          '<button type="button" onclick="openBeritaDetail(\'' + escapeAttr_(b.ID_Berita) + '\')" class="w-full py-2.5 px-4 rounded-full bg-light-surface-container-low hover:bg-light-primary hover:text-white text-light-primary text-sm font-bold transition-colors">Baca Selengkapnya</button>' +
         '</div>' +
       '</article>'
     );
@@ -581,19 +679,19 @@ function openBeritaDetail(idBerita) {
   const box = document.getElementById('detail-berita-content');
   box.innerHTML =
     (item.Foto_URL
-      ? '<img src="' + escapeAttr_(item.Foto_URL) + '" alt="" class="w-full h-56 object-cover bg-light-surface-container">'
+      ? '<img src="' + escapeAttr_(item.Foto_URL) + '" alt="" class="w-full h-60 object-cover bg-light-surface-container">'
       : '') +
-    '<div class="p-6 space-y-3">' +
+    '<div class="p-6 space-y-3.5">' +
       '<div class="flex items-center justify-between gap-2">' +
-        '<span class="px-3 py-1 rounded-full bg-light-primary/10 text-light-primary text-xs font-semibold">' + escapeHtml_(item.Kategori) + '</span>' +
-        '<span class="font-mono text-xs text-light-on-surface-variant">' + escapeHtml_(item.Tanggal) + '</span>' +
+        '<span class="px-3.5 py-1 rounded-full bg-light-primary/10 text-light-primary text-sm font-bold">' + escapeHtml_(item.Kategori) + '</span>' +
+        '<span class="font-mono text-sm text-light-on-surface-variant font-semibold">' + escapeHtml_(item.Tanggal) + '</span>' +
       '</div>' +
       '<h3 class="font-headline font-bold text-2xl text-light-on-surface leading-tight">' + escapeHtml_(item.Judul) + '</h3>' +
-      '<div class="text-sm text-light-on-surface leading-relaxed whitespace-pre-line border-t border-light-outline-variant/50 pt-3">' +
+      '<div class="text-base text-light-on-surface leading-relaxed whitespace-pre-line border-t border-light-outline-variant/60 pt-3.5">' +
         escapeHtml_(item.Isi_Lengkap || item.Ringkasan) +
       '</div>' +
       '<div class="pt-3 flex justify-end">' +
-        '<button type="button" onclick="closeModal(\'modal-detail-berita\')" class="px-5 py-2 rounded-full bg-shell-dark text-white text-xs font-semibold">Tutup</button>' +
+        '<button type="button" onclick="closeModal(\'modal-detail-berita\')" class="px-6 py-2.5 rounded-full bg-shell-dark text-white text-sm font-bold">Tutup</button>' +
       '</div>' +
     '</div>';
 
@@ -667,20 +765,20 @@ function renderWargaIuranTable_() {
   if (!tbody) return;
 
   if (!APP_STATE.wargaIuranItems.length) {
-    tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-xs text-light-on-surface-variant">Data hunian tidak ditemukan.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-sm text-light-on-surface-variant">Data hunian tidak ditemukan.</td></tr>';
     return;
   }
 
   tbody.innerHTML = APP_STATE.wargaIuranItems.map(function(w) {
     const isLunas = String(w.Status_Iuran_Bulan_Ini).toLowerCase() === 'lunas';
     return (
-      '<tr class="hover:bg-light-surface-container-low/60 transition-colors">' +
-        '<td class="py-3 px-4 font-mono font-semibold text-xs text-light-primary">' + escapeHtml_(w.ID_Hunian) + '</td>' +
-        '<td class="py-3 px-4 font-medium text-xs sm:text-sm text-light-on-surface">' + escapeHtml_(w.NAMA) + '</td>' +
-        '<td class="py-3 px-4 hidden sm:table-cell text-xs text-light-on-surface-variant">' + escapeHtml_(w.Status_Hunian) + '</td>' +
-        '<td class="py-3 px-4 font-mono text-xs text-light-on-surface-variant">' + escapeHtml_(w.Periode_Iuran) + '</td>' +
-        '<td class="py-3 px-4 text-right">' +
-          '<span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold ' + (isLunas ? 'badge-lunas' : 'badge-belum') + '">' +
+      '<tr class="hover:bg-light-surface-container-low/70 transition-colors">' +
+        '<td class="py-3.5 px-3 sm:px-4 font-mono font-bold text-sm sm:text-base text-light-primary whitespace-nowrap">' + escapeHtml_(w.ID_Hunian) + '</td>' +
+        '<td class="py-3.5 px-3 sm:px-4 font-semibold text-sm sm:text-base text-light-on-surface">' + escapeHtml_(w.NAMA) + '</td>' +
+        '<td class="py-3.5 px-3 sm:px-4 hidden sm:table-cell text-sm text-light-on-surface-variant">' + escapeHtml_(w.Status_Hunian) + '</td>' +
+        '<td class="py-3.5 px-3 sm:px-4 font-mono text-xs sm:text-sm text-light-on-surface-variant whitespace-nowrap">' + escapeHtml_(w.Periode_Iuran) + '</td>' +
+        '<td class="py-3.5 px-3 sm:px-4 text-right whitespace-nowrap">' +
+          '<span class="inline-block px-3 py-1 rounded-full text-xs sm:text-sm font-bold ' + (isLunas ? 'badge-lunas' : 'badge-belum') + '">' +
             escapeHtml_(w.Status_Iuran_Bulan_Ini) +
           '</span>' +
         '</td>' +
@@ -694,30 +792,30 @@ function renderMutasiKasList_() {
   if (!container) return;
 
   if (!APP_STATE.mutasiKasItems.length) {
-    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/60 text-center text-xs text-light-on-surface-variant">Belum ada data mutasi kas.</div>';
+    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/70 text-center text-sm text-light-on-surface-variant">Belum ada data mutasi kas.</div>';
     return;
   }
 
   container.innerHTML = APP_STATE.mutasiKasItems.map(function(k) {
     const isMasuk = String(k.Jenis).toLowerCase() === 'masuk';
     return (
-      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">' +
         '<div class="space-y-1 min-w-0">' +
           '<div class="flex items-center gap-2 flex-wrap">' +
-            '<span class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-light-surface-container-low text-light-on-surface-variant">' + escapeHtml_(k.ID_Kas) + '</span>' +
-            '<span class="text-xs font-semibold text-light-primary">' + escapeHtml_(k.Kategori) + '</span>' +
-            '<span class="font-mono text-[11px] text-light-on-surface-variant">' + escapeHtml_(k.Tanggal) + '</span>' +
+            '<span class="font-mono text-xs px-2.5 py-0.5 rounded-md bg-light-surface-container-low text-light-on-surface-variant font-semibold">' + escapeHtml_(k.ID_Kas) + '</span>' +
+            '<span class="text-sm font-bold text-light-primary">' + escapeHtml_(k.Kategori) + '</span>' +
+            '<span class="font-mono text-xs text-light-on-surface-variant">' + escapeHtml_(k.Tanggal) + '</span>' +
           '</div>' +
-          '<p class="text-sm font-medium text-light-on-surface">' + escapeHtml_(k.Keterangan) + '</p>' +
+          '<p class="text-base font-semibold text-light-on-surface">' + escapeHtml_(k.Keterangan) + '</p>' +
         '</div>' +
         '<div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">' +
           (k.Bukti_URL
-            ? '<button type="button" onclick="openImageViewer(\'' + escapeAttr_(k.Bukti_URL) + '\', \'Bukti Nota: ' + escapeAttr_(k.ID_Kas) + '\')" class="px-3 py-1.5 rounded-full bg-light-primary/10 text-light-primary text-xs font-semibold flex items-center gap-1 hover:bg-light-primary hover:text-white transition-colors">' +
-                '<span class="material-symbols-outlined text-[15px]">receipt_long</span>' +
+            ? '<button type="button" onclick="openImageViewer(\'' + escapeAttr_(k.Bukti_URL) + '\', \'Bukti Nota: ' + escapeAttr_(k.ID_Kas) + '\')" class="px-3.5 py-2 rounded-full bg-light-primary/10 text-light-primary text-sm font-bold flex items-center gap-1.5 hover:bg-light-primary hover:text-white transition-colors">' +
+                '<span class="material-symbols-outlined text-[18px]">receipt_long</span>' +
                 '<span>Lihat Nota</span>' +
               '</button>'
             : '') +
-          '<span class="font-mono font-semibold text-sm sm:text-base tabular-nums ' + (isMasuk ? 'text-light-secondary' : 'text-light-error') + '">' +
+          '<span class="font-mono font-bold text-base sm:text-lg tabular-nums ' + (isMasuk ? 'text-light-secondary' : 'text-light-error') + '">' +
             (isMasuk ? '+' : '-') + formatRupiah_(k.Nominal) +
           '</span>' +
         '</div>' +
@@ -748,23 +846,23 @@ function renderSuratStatusList_() {
   if (!container) return;
 
   if (!APP_STATE.suratList.length) {
-    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/60 text-center text-xs text-light-on-surface-variant">Belum ada pengajuan surat pengantar.</div>';
+    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/70 text-center text-sm text-light-on-surface-variant">Belum ada pengajuan surat pengantar.</div>';
     return;
   }
 
   container.innerHTML = APP_STATE.suratList.map(function(s) {
     const isSelesai = String(s.Status).toLowerCase() === 'selesai';
     return (
-      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/60 space-y-1.5">' +
+      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 space-y-1.5 shadow-sm">' +
         '<div class="flex items-center justify-between gap-2">' +
-          '<span class="font-mono font-semibold text-xs text-light-primary">' + escapeHtml_(s.ID_Surat) + '</span>' +
-          '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ' + (isSelesai ? 'badge-selesai' : 'badge-diproses') + '">' +
+          '<span class="font-mono font-bold text-sm text-light-primary">' + escapeHtml_(s.ID_Surat) + '</span>' +
+          '<span class="px-3 py-1 rounded-full text-xs font-bold ' + (isSelesai ? 'badge-selesai' : 'badge-diproses') + '">' +
             escapeHtml_(s.Status) +
           '</span>' +
         '</div>' +
-        '<p class="font-semibold text-sm text-light-on-surface">Surat ' + escapeHtml_(s.Jenis_Surat) + ' — ' + escapeHtml_(s.Nama_Pemohon) + ' (Blok ' + escapeHtml_(s.Blok_Hunian) + ')</p>' +
-        '<p class="text-xs text-light-on-surface-variant">' + escapeHtml_(s.Keperluan) + '</p>' +
-        '<p class="font-mono text-[11px] text-light-outline pt-1">Tgl: ' + escapeHtml_(s.Tanggal) + ' • WA: ' + escapeHtml_(s.No_WA) + '</p>' +
+        '<p class="font-bold text-base text-light-on-surface">Surat ' + escapeHtml_(s.Jenis_Surat) + ' — ' + escapeHtml_(s.Nama_Pemohon) + ' (Blok ' + escapeHtml_(s.Blok_Hunian) + ')</p>' +
+        '<p class="text-sm text-light-on-surface-variant">' + escapeHtml_(s.Keperluan) + '</p>' +
+        '<p class="font-mono text-xs text-light-outline pt-1">Tgl: ' + escapeHtml_(s.Tanggal) + ' • WA: ' + escapeHtml_(s.No_WA) + '</p>' +
       '</div>'
     );
   }).join('');
@@ -811,7 +909,7 @@ function renderAduanStatusList_() {
   if (!container) return;
 
   if (!APP_STATE.aduanList.length) {
-    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/60 text-center text-xs text-light-on-surface-variant">Belum ada laporan aduan warga.</div>';
+    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/70 text-center text-sm text-light-on-surface-variant">Belum ada laporan aduan warga.</div>';
     return;
   }
 
@@ -819,18 +917,18 @@ function renderAduanStatusList_() {
     const st = String(a.Status || 'Baru').toLowerCase();
     const badgeCls = st === 'selesai' ? 'badge-selesai' : (st === 'ditindaklanjuti' ? 'badge-diproses' : 'badge-baru');
     return (
-      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/60 flex gap-3.5 justify-between items-start">' +
-        '<div class="space-y-1 min-w-0 flex-1">' +
+      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 flex gap-3.5 justify-between items-start shadow-sm">' +
+        '<div class="space-y-1.5 min-w-0 flex-1">' +
           '<div class="flex items-center gap-2 flex-wrap">' +
-            '<span class="font-mono font-semibold text-xs text-light-primary">' + escapeHtml_(a.ID_Aduan) + '</span>' +
-            '<span class="px-2 py-0.5 rounded-md bg-light-surface-container-low text-[11px] font-semibold">' + escapeHtml_(a.Kategori) + '</span>' +
-            '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ' + badgeCls + '">' + escapeHtml_(a.Status) + '</span>' +
+            '<span class="font-mono font-bold text-sm text-light-primary">' + escapeHtml_(a.ID_Aduan) + '</span>' +
+            '<span class="px-2.5 py-0.5 rounded-md bg-light-surface-container-low text-xs font-bold">' + escapeHtml_(a.Kategori) + '</span>' +
+            '<span class="px-3 py-0.5 rounded-full text-xs font-bold ' + badgeCls + '">' + escapeHtml_(a.Status) + '</span>' +
           '</div>' +
-          '<p class="text-sm font-medium text-light-on-surface">' + escapeHtml_(a.Deskripsi) + '</p>' +
-          '<p class="font-mono text-[11px] text-light-on-surface-variant">Pelapor: ' + escapeHtml_(a.Nama_Pelapor) + ' (Blok ' + escapeHtml_(a.Blok_Hunian) + ') • ' + escapeHtml_(a.Tanggal) + '</p>' +
+          '<p class="text-base font-semibold text-light-on-surface">' + escapeHtml_(a.Deskripsi) + '</p>' +
+          '<p class="font-mono text-xs text-light-on-surface-variant">Pelapor: ' + escapeHtml_(a.Nama_Pelapor) + ' (Blok ' + escapeHtml_(a.Blok_Hunian) + ') • ' + escapeHtml_(a.Tanggal) + '</p>' +
         '</div>' +
         (a.Foto_URL
-          ? '<img src="' + escapeAttr_(a.Foto_URL) + '" onclick="openImageViewer(\'' + escapeAttr_(a.Foto_URL) + '\', \'Bukti Aduan: ' + escapeAttr_(a.ID_Aduan) + '\')" alt="Bukti" class="cursor-pointer w-16 h-16 rounded-xl object-cover shrink-0 border border-light-outline-variant">'
+          ? '<img src="' + escapeAttr_(a.Foto_URL) + '" onclick="openImageViewer(\'' + escapeAttr_(a.Foto_URL) + '\', \'Bukti Aduan: ' + escapeAttr_(a.ID_Aduan) + '\')" alt="Bukti" class="cursor-pointer w-20 h-20 rounded-xl object-cover shrink-0 border border-light-outline-variant">'
           : '') +
       '</div>'
     );
@@ -921,7 +1019,7 @@ function renderDirektoriGrid_() {
   if (!grid) return;
 
   if (!APP_STATE.direktoriItems.length) {
-    grid.innerHTML = '<div class="col-span-full p-8 rounded-2xl bg-white border border-light-outline-variant/60 text-center text-xs text-light-on-surface-variant">Data direktori tidak ditemukan.</div>';
+    grid.innerHTML = '<div class="col-span-full p-8 rounded-2xl bg-white border border-light-outline-variant/70 text-center text-sm text-light-on-surface-variant">Data direktori tidak ditemukan.</div>';
     return;
   }
 
@@ -933,21 +1031,21 @@ function renderDirektoriGrid_() {
       : 'Assalamualaikum ' + d.Nama + ' (' + d.Peran_Usaha + ' RT62), mohon izin koordinasi.';
 
     return (
-      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/60 flex flex-col justify-between gap-3 shadow-sm">' +
+      '<div class="p-4 sm:p-5 rounded-2xl bg-white border border-light-outline-variant/70 flex flex-col justify-between gap-3.5 shadow-sm">' +
         '<div class="space-y-1.5">' +
           '<div class="flex items-center justify-between gap-2">' +
-            '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ' + (isUmkm ? 'bg-amber-100 text-amber-900' : 'bg-light-primary/10 text-light-primary') + '">' +
+            '<span class="px-3 py-0.5 rounded-full text-xs font-bold ' + (isUmkm ? 'bg-amber-100 text-amber-900' : 'bg-light-primary/10 text-light-primary') + '">' +
               escapeHtml_(d.Tipe) +
             '</span>' +
-            '<span class="font-mono text-xs font-semibold text-light-on-surface-variant">Blok ' + escapeHtml_(d.Blok) + '</span>' +
+            '<span class="font-mono text-sm font-bold text-light-on-surface-variant">Blok ' + escapeHtml_(d.Blok) + '</span>' +
           '</div>' +
-          '<h3 class="font-headline font-bold text-lg text-light-on-surface leading-snug">' + escapeHtml_(d.Nama) + '</h3>' +
-          '<p class="text-xs font-semibold text-light-secondary">' + escapeHtml_(d.Peran_Usaha) + '</p>' +
-          '<p class="text-xs text-light-on-surface-variant">' + escapeHtml_(d.Keterangan || '') + '</p>' +
+          '<h3 class="font-headline font-bold text-xl text-light-on-surface leading-snug">' + escapeHtml_(d.Nama) + '</h3>' +
+          '<p class="text-sm font-bold text-light-secondary">' + escapeHtml_(d.Peran_Usaha) + '</p>' +
+          '<p class="text-sm text-light-on-surface-variant">' + escapeHtml_(d.Keterangan || '') + '</p>' +
         '</div>' +
         (waDigits
-          ? '<a href="https://wa.me/' + waDigits + '?text=' + encodeURIComponent(waText) + '" target="_blank" rel="noopener" class="w-full py-2.5 px-4 rounded-full bg-light-secondary hover:opacity-95 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">' +
-              '<span class="material-symbols-outlined text-[16px]">chat</span>' +
+          ? '<a href="https://wa.me/' + waDigits + '?text=' + encodeURIComponent(waText) + '" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-full bg-light-secondary hover:opacity-95 text-white text-sm font-bold flex items-center justify-center gap-2 transition-all">' +
+              '<span class="material-symbols-outlined text-[20px]">chat</span>' +
               '<span>Chat WhatsApp</span>' +
             '</a>'
           : '') +
@@ -959,11 +1057,16 @@ function renderDirektoriGrid_() {
 /**
  * ============================================================================
  * FITUR #4, #5, #10: LOGIN ADMIN & PANEL CRUD LENGKAP PENGURUS
+ * (PERBAIKAN TOMBOL ADMIN HP & DESKTOP AGAR SELALU MERESPON JELAS)
  * ============================================================================
  */
 function handleAdminButtonClick() {
   if (APP_STATE.isAdmin) {
-    navigateTo('admin');
+    if (APP_STATE.currentView === 'admin') {
+      navigateTo('beranda');
+    } else {
+      navigateTo('admin');
+    }
   } else {
     const passInput = document.getElementById('input-admin-password');
     const eyeIcon = document.getElementById('eye-login-pass');
@@ -985,7 +1088,6 @@ async function submitAdminLogin(event) {
     APP_STATE.isAdmin = true;
     APP_STATE.adminPassword = pass;
 
-    updateAdminUiState_();
     closeModal('modal-login-admin');
     showToast('Login Admin RT62 berhasil.', 'success');
     await loadAdminPanelData();
@@ -1000,22 +1102,46 @@ async function submitAdminLogin(event) {
 function logoutAdmin() {
   APP_STATE.isAdmin = false;
   APP_STATE.adminPassword = '';
-  updateAdminUiState_();
   showToast('Anda telah keluar dari Mode Admin.', 'info');
   navigateTo('beranda');
 }
 
 function updateAdminUiState_() {
   const loggedIn = APP_STATE.isAdmin;
-  document.getElementById('sidebar-admin-nav').classList.toggle('hidden', !loggedIn);
-  document.getElementById('sidebar-admin-nav').classList.toggle('flex', loggedIn);
-  document.getElementById('admin-active-pill').classList.toggle('hidden', !loggedIn);
-  document.getElementById('header-admin-shortcut').classList.toggle('hidden', !loggedIn);
+  const inAdminView = APP_STATE.currentView === 'admin';
 
-  setText_('desktop-admin-icon', loggedIn ? 'lock_open' : 'lock');
-  setText_('desktop-admin-label', loggedIn ? 'Panel Admin Aktif' : 'Login Pengurus');
-  setText_('mobile-admin-icon', loggedIn ? 'admin_panel_settings' : 'lock');
-  setText_('mobile-admin-label', loggedIn ? 'Panel' : 'Admin');
+  const sidebarAdminNav = document.getElementById('sidebar-admin-nav');
+  if (sidebarAdminNav) {
+    sidebarAdminNav.classList.toggle('hidden', !loggedIn);
+    sidebarAdminNav.classList.toggle('flex', loggedIn);
+  }
+
+  const adminPill = document.getElementById('admin-active-pill');
+  if (adminPill) {
+    adminPill.classList.toggle('hidden', !loggedIn);
+  }
+
+  const desktopShortcut = document.getElementById('header-admin-shortcut');
+  if (desktopShortcut) {
+    desktopShortcut.classList.toggle('hidden', !loggedIn);
+    desktopShortcut.classList.toggle('inline-flex', loggedIn);
+  }
+
+  if (loggedIn) {
+    setText_('desktop-admin-icon', inAdminView ? 'home' : 'lock_open');
+    setText_('desktop-admin-label', inAdminView ? 'Kembali ke Beranda' : 'Panel Admin Aktif');
+
+    setText_('header-admin-shortcut-icon', inAdminView ? 'home' : 'admin_panel_settings');
+    setText_('header-admin-shortcut-label', inAdminView ? 'Ke Beranda' : 'Kelola CRUD');
+
+    setText_('mobile-admin-icon', inAdminView ? 'arrow_back' : 'admin_panel_settings');
+    setText_('mobile-admin-label', inAdminView ? 'Beranda' : 'Panel');
+  } else {
+    setText_('desktop-admin-icon', 'lock');
+    setText_('desktop-admin-label', 'Login Pengurus');
+    setText_('mobile-admin-icon', 'lock');
+    setText_('mobile-admin-label', 'Admin');
+  }
 }
 
 function switchAdminTab(tabName) {
@@ -1043,6 +1169,7 @@ async function loadAdminPanelData() {
     };
     if (data.settings) {
       APP_STATE.settings = Object.assign({}, APP_STATE.settings, data.settings);
+      applyWhiteLabelSettings_();
       populateAdminSettingsForm_();
     }
     renderAdminWargaTable();
@@ -1073,19 +1200,19 @@ function renderAdminWargaTable() {
   tbody.innerHTML = list.map(function(w) {
     const isLunas = String(w.Status_Iuran_Bulan_Ini).toLowerCase() === 'lunas';
     return (
-      '<tr class="hover:bg-light-surface-container-low/60">' +
-        '<td class="py-2.5 px-3 font-mono font-semibold text-light-primary">' + escapeHtml_(w.ID_Hunian) + '</td>' +
-        '<td class="py-2.5 px-3 font-medium">' + escapeHtml_(w.NAMA) + '</td>' +
-        '<td class="py-2.5 px-3 font-mono text-light-on-surface-variant">' + escapeHtml_(w.No_Telp_WA || '-') + '</td>' +
-        '<td class="py-2.5 px-3">' + escapeHtml_(w.Status_Hunian) + '</td>' +
-        '<td class="py-2.5 px-3">' +
-          '<button type="button" onclick="toggleWargaIuran(\'' + escapeAttr_(w.ID_Hunian) + '\')" title="Klik untuk ubah status Lunas/Belum Lunas" class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-transform active:scale-95 ' + (isLunas ? 'badge-lunas' : 'badge-belum') + '">' +
+      '<tr class="hover:bg-light-surface-container-low/70">' +
+        '<td class="py-3 px-3 font-mono font-bold text-light-primary whitespace-nowrap">' + escapeHtml_(w.ID_Hunian) + '</td>' +
+        '<td class="py-3 px-3 font-semibold">' + escapeHtml_(w.NAMA) + '</td>' +
+        '<td class="py-3 px-3 font-mono text-light-on-surface-variant whitespace-nowrap">' + escapeHtml_(w.No_Telp_WA || '-') + '</td>' +
+        '<td class="py-3 px-3 whitespace-nowrap">' + escapeHtml_(w.Status_Hunian) + '</td>' +
+        '<td class="py-3 px-3 whitespace-nowrap">' +
+          '<button type="button" onclick="toggleWargaIuran(\'' + escapeAttr_(w.ID_Hunian) + '\')" title="Klik untuk ubah status Lunas/Belum Lunas" class="px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-transform active:scale-95 ' + (isLunas ? 'badge-lunas' : 'badge-belum') + '">' +
             escapeHtml_(w.Status_Iuran_Bulan_Ini) + ' ↻' +
           '</button>' +
         '</td>' +
-        '<td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">' +
-          '<button type="button" onclick="openWargaModal(\'' + escapeAttr_(w.ID_Hunian) + '\')" class="px-2.5 py-1 rounded-lg bg-light-surface-container-low hover:bg-light-primary hover:text-white font-semibold">Edit</button>' +
-          '<button type="button" onclick="deleteWargaItem(\'' + escapeAttr_(w.ID_Hunian) + '\')" class="px-2.5 py-1 rounded-lg bg-red-50 text-light-error hover:bg-light-error hover:text-white font-semibold">Hapus</button>' +
+        '<td class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">' +
+          '<button type="button" onclick="openWargaModal(\'' + escapeAttr_(w.ID_Hunian) + '\')" class="px-3 py-1.5 rounded-lg bg-light-surface-container-low hover:bg-light-primary hover:text-white text-xs font-bold">Edit</button>' +
+          '<button type="button" onclick="deleteWargaItem(\'' + escapeAttr_(w.ID_Hunian) + '\')" class="px-3 py-1.5 rounded-lg bg-red-50 text-light-error hover:bg-light-error hover:text-white text-xs font-bold">Hapus</button>' +
         '</td>' +
       '</tr>'
     );
@@ -1173,17 +1300,17 @@ function renderAdminKasList_() {
   container.innerHTML = APP_STATE.adminData.kas.map(function(k) {
     const isMasuk = String(k.Jenis).toLowerCase() === 'masuk';
     return (
-      '<div class="p-3.5 rounded-2xl bg-white border border-light-outline-variant/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
         '<div>' +
-          '<p class="font-mono text-[11px] text-light-on-surface-variant">' + escapeHtml_(k.ID_Kas) + ' • ' + escapeHtml_(k.Tanggal) + ' • ' + escapeHtml_(k.Kategori) + '</p>' +
-          '<p class="text-xs sm:text-sm font-semibold">' + escapeHtml_(k.Keterangan) + '</p>' +
+          '<p class="font-mono text-xs text-light-on-surface-variant">' + escapeHtml_(k.ID_Kas) + ' • ' + escapeHtml_(k.Tanggal) + ' • ' + escapeHtml_(k.Kategori) + '</p>' +
+          '<p class="text-sm sm:text-base font-bold mt-0.5">' + escapeHtml_(k.Keterangan) + '</p>' +
         '</div>' +
-        '<div class="flex items-center gap-2">' +
-          '<span class="font-mono font-semibold text-xs ' + (isMasuk ? 'text-light-secondary' : 'text-light-error') + '">' +
+        '<div class="flex items-center gap-2.5">' +
+          '<span class="font-mono font-bold text-sm sm:text-base ' + (isMasuk ? 'text-light-secondary' : 'text-light-error') + '">' +
             (isMasuk ? '+' : '-') + formatRupiah_(k.Nominal) +
           '</span>' +
-          '<button type="button" onclick="openKasModal(\'' + escapeAttr_(k.ID_Kas) + '\')" class="px-2.5 py-1 rounded-lg bg-light-surface-container-low text-xs font-semibold">Edit</button>' +
-          '<button type="button" onclick="deleteAdminEntity(\'deleteKas\', \'' + escapeAttr_(k.ID_Kas) + '\')" class="px-2.5 py-1 rounded-lg bg-red-50 text-light-error text-xs font-semibold">Hapus</button>' +
+          '<button type="button" onclick="openKasModal(\'' + escapeAttr_(k.ID_Kas) + '\')" class="px-3 py-1.5 rounded-lg bg-light-surface-container-low text-xs font-bold">Edit</button>' +
+          '<button type="button" onclick="deleteAdminEntity(\'deleteKas\', \'' + escapeAttr_(k.ID_Kas) + '\')" class="px-3 py-1.5 rounded-lg bg-red-50 text-light-error text-xs font-bold">Hapus</button>' +
         '</div>' +
       '</div>'
     );
@@ -1252,14 +1379,14 @@ function renderAdminBeritaList_() {
 
   container.innerHTML = APP_STATE.adminData.berita.map(function(b) {
     return (
-      '<div class="p-3.5 rounded-2xl bg-white border border-light-outline-variant/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
         '<div>' +
-          '<p class="font-mono text-[11px] text-light-on-surface-variant">' + escapeHtml_(b.ID_Berita) + ' • ' + escapeHtml_(b.Tanggal) + ' • ' + escapeHtml_(b.Kategori) + '</p>' +
-          '<p class="text-xs sm:text-sm font-semibold">' + escapeHtml_(b.Judul) + '</p>' +
+          '<p class="font-mono text-xs text-light-on-surface-variant">' + escapeHtml_(b.ID_Berita) + ' • ' + escapeHtml_(b.Tanggal) + ' • ' + escapeHtml_(b.Kategori) + '</p>' +
+          '<p class="text-sm sm:text-base font-bold mt-0.5">' + escapeHtml_(b.Judul) + '</p>' +
         '</div>' +
         '<div class="flex items-center gap-2 shrink-0">' +
-          '<button type="button" onclick="openBeritaModal(\'' + escapeAttr_(b.ID_Berita) + '\')" class="px-2.5 py-1 rounded-lg bg-light-surface-container-low text-xs font-semibold">Edit</button>' +
-          '<button type="button" onclick="deleteAdminEntity(\'deleteBerita\', \'' + escapeAttr_(b.ID_Berita) + '\')" class="px-2.5 py-1 rounded-lg bg-red-50 text-light-error text-xs font-semibold">Hapus</button>' +
+          '<button type="button" onclick="openBeritaModal(\'' + escapeAttr_(b.ID_Berita) + '\')" class="px-3 py-1.5 rounded-lg bg-light-surface-container-low text-xs font-bold">Edit</button>' +
+          '<button type="button" onclick="deleteAdminEntity(\'deleteBerita\', \'' + escapeAttr_(b.ID_Berita) + '\')" class="px-3 py-1.5 rounded-lg bg-red-50 text-light-error text-xs font-bold">Hapus</button>' +
         '</div>' +
       '</div>'
     );
@@ -1329,13 +1456,13 @@ function renderAdminLayananList_() {
   if (suratBox) {
     suratBox.innerHTML = APP_STATE.adminData.surat.map(function(s) {
       return (
-        '<div class="p-3.5 rounded-2xl bg-white border border-light-outline-variant/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+        '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
           '<div>' +
-            '<p class="font-mono text-[11px] text-light-primary font-semibold">' + escapeHtml_(s.ID_Surat) + ' • Blok ' + escapeHtml_(s.Blok_Hunian) + ' • WA: ' + escapeHtml_(s.No_WA || '-') + '</p>' +
-            '<p class="text-xs font-semibold">' + escapeHtml_(s.Jenis_Surat) + ' — ' + escapeHtml_(s.Nama_Pemohon) + '</p>' +
-            '<p class="text-xs text-light-on-surface-variant">' + escapeHtml_(s.Keperluan) + '</p>' +
+            '<p class="font-mono text-xs text-light-primary font-bold">' + escapeHtml_(s.ID_Surat) + ' • Blok ' + escapeHtml_(s.Blok_Hunian) + ' • WA: ' + escapeHtml_(s.No_WA || '-') + '</p>' +
+            '<p class="text-sm font-bold mt-0.5">' + escapeHtml_(s.Jenis_Surat) + ' — ' + escapeHtml_(s.Nama_Pemohon) + '</p>' +
+            '<p class="text-sm text-light-on-surface-variant">' + escapeHtml_(s.Keperluan) + '</p>' +
           '</div>' +
-          '<select onchange="updateTicketStatus(\'updateStatusSurat\', \'' + escapeAttr_(s.ID_Surat) + '\', this.value)" class="rounded-full border-light-outline-variant text-xs font-semibold py-1.5 px-3">' +
+          '<select onchange="updateTicketStatus(\'updateStatusSurat\', \'' + escapeAttr_(s.ID_Surat) + '\', this.value)" class="rounded-full border-light-outline-variant text-sm font-bold py-2 px-4">' +
             '<option value="Diproses"' + (s.Status === 'Diproses' ? ' selected' : '') + '>Diproses</option>' +
             '<option value="Selesai"' + (s.Status === 'Selesai' ? ' selected' : '') + '>Selesai</option>' +
           '</select>' +
@@ -1347,12 +1474,12 @@ function renderAdminLayananList_() {
   if (aduanBox) {
     aduanBox.innerHTML = APP_STATE.adminData.aduan.map(function(a) {
       return (
-        '<div class="p-3.5 rounded-2xl bg-white border border-light-outline-variant/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+        '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
           '<div>' +
-            '<p class="font-mono text-[11px] text-light-primary font-semibold">' + escapeHtml_(a.ID_Aduan) + ' • ' + escapeHtml_(a.Kategori) + ' • Blok ' + escapeHtml_(a.Blok_Hunian) + '</p>' +
-            '<p class="text-xs font-semibold">' + escapeHtml_(a.Nama_Pelapor) + ': ' + escapeHtml_(a.Deskripsi) + '</p>' +
+            '<p class="font-mono text-xs text-light-primary font-bold">' + escapeHtml_(a.ID_Aduan) + ' • ' + escapeHtml_(a.Kategori) + ' • Blok ' + escapeHtml_(a.Blok_Hunian) + '</p>' +
+            '<p class="text-sm font-bold mt-0.5">' + escapeHtml_(a.Nama_Pelapor) + ': ' + escapeHtml_(a.Deskripsi) + '</p>' +
           '</div>' +
-          '<select onchange="updateTicketStatus(\'updateStatusAduan\', \'' + escapeAttr_(a.ID_Aduan) + '\', this.value)" class="rounded-full border-light-outline-variant text-xs font-semibold py-1.5 px-3">' +
+          '<select onchange="updateTicketStatus(\'updateStatusAduan\', \'' + escapeAttr_(a.ID_Aduan) + '\', this.value)" class="rounded-full border-light-outline-variant text-sm font-bold py-2 px-4">' +
             '<option value="Baru"' + (a.Status === 'Baru' ? ' selected' : '') + '>Baru</option>' +
             '<option value="Ditindaklanjuti"' + (a.Status === 'Ditindaklanjuti' ? ' selected' : '') + '>Ditindaklanjuti</option>' +
             '<option value="Selesai"' + (a.Status === 'Selesai' ? ' selected' : '') + '>Selesai</option>' +
@@ -1387,14 +1514,14 @@ function renderAdminDirektoriList_() {
 
   container.innerHTML = APP_STATE.adminData.direktori.map(function(d) {
     return (
-      '<div class="p-3.5 rounded-2xl bg-white border border-light-outline-variant/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
         '<div>' +
-          '<p class="font-mono text-[11px] text-light-on-surface-variant">' + escapeHtml_(d.Tipe) + ' • Blok ' + escapeHtml_(d.Blok) + ' • WA: ' + escapeHtml_(d.No_WA) + '</p>' +
-          '<p class="text-xs sm:text-sm font-semibold">' + escapeHtml_(d.Nama) + ' — ' + escapeHtml_(d.Peran_Usaha) + '</p>' +
+          '<p class="font-mono text-xs text-light-on-surface-variant">' + escapeHtml_(d.Tipe) + ' • Blok ' + escapeHtml_(d.Blok) + ' • WA: ' + escapeHtml_(d.No_WA) + '</p>' +
+          '<p class="text-sm sm:text-base font-bold mt-0.5">' + escapeHtml_(d.Nama) + ' — ' + escapeHtml_(d.Peran_Usaha) + '</p>' +
         '</div>' +
         '<div class="flex items-center gap-2 shrink-0">' +
-          '<button type="button" onclick="openDirektoriModal(\'' + escapeAttr_(d.ID_Dir) + '\')" class="px-2.5 py-1 rounded-lg bg-light-surface-container-low text-xs font-semibold">Edit</button>' +
-          '<button type="button" onclick="deleteAdminEntity(\'deleteDirektori\', \'' + escapeAttr_(d.ID_Dir) + '\')" class="px-2.5 py-1 rounded-lg bg-red-50 text-light-error text-xs font-semibold">Hapus</button>' +
+          '<button type="button" onclick="openDirektoriModal(\'' + escapeAttr_(d.ID_Dir) + '\')" class="px-3 py-1.5 rounded-lg bg-light-surface-container-low text-xs font-bold">Edit</button>' +
+          '<button type="button" onclick="deleteAdminEntity(\'deleteDirektori\', \'' + escapeAttr_(d.ID_Dir) + '\')" class="px-3 py-1.5 rounded-lg bg-red-50 text-light-error text-xs font-bold">Hapus</button>' +
         '</div>' +
       '</div>'
     );
@@ -1458,7 +1585,7 @@ async function deleteAdminEntity(actionName, id) {
   }
 }
 
-/* --- ADMIN 6: PENGATURAN WHITE-LABEL, KONTAK & PASSWORD (#4 & #9) --- */
+/* --- ADMIN 6: PENGATURAN WHITE-LABEL, TEMA WARNA, RUNNING TEXT & KONTAK --- */
 function populateAdminSettingsForm_() {
   const s = APP_STATE.settings;
   document.getElementById('set-nama-aplikasi').value = s.nama_aplikasi || '';
@@ -1472,6 +1599,20 @@ function populateAdminSettingsForm_() {
   document.getElementById('set-no-damkar').value = s.no_damkar || '113';
   document.getElementById('set-no-polsek').value = s.no_polsek || '0318961110';
   document.getElementById('set-no-puskesmas').value = s.no_puskesmas || '0318941051';
+
+  // Tema Warna
+  const themeHex = normalizeHexColor_(s.warna_tema || '#0047C1');
+  const colorPicker = document.getElementById('set-warna-tema');
+  const colorHexText = document.getElementById('set-warna-tema-hex');
+  if (colorPicker) colorPicker.value = themeHex;
+  if (colorHexText) colorHexText.textContent = themeHex;
+  highlightActiveThemeSwatch_(themeHex);
+
+  // Running Text
+  const rtInput = document.getElementById('set-running-text');
+  const rtCheck = document.getElementById('set-running-text-active');
+  if (rtInput) rtInput.value = s.running_text || '';
+  if (rtCheck) rtCheck.checked = String(s.running_text_active !== undefined ? s.running_text_active : 'true').toLowerCase() !== 'false';
 
   const newPassInput = document.getElementById('set-new-password');
   const eyeSetPass = document.getElementById('eye-set-pass');
@@ -1487,6 +1628,10 @@ async function submitSettingsForm(event) {
 
   try {
     const newPass = document.getElementById('set-new-password').value.trim();
+    const warnaTema = normalizeHexColor_(document.getElementById('set-warna-tema').value);
+    const runningText = document.getElementById('set-running-text').value.trim();
+    const runningTextActive = document.getElementById('set-running-text-active').checked ? 'true' : 'false';
+
     const payload = {
       action: 'updateSettings',
       adminPassword: APP_STATE.adminPassword,
@@ -1505,7 +1650,10 @@ async function submitSettingsForm(event) {
         no_satpam: document.getElementById('set-no-satpam').value.trim(),
         no_damkar: document.getElementById('set-no-damkar').value.trim(),
         no_polsek: document.getElementById('set-no-polsek').value.trim(),
-        no_puskesmas: document.getElementById('set-no-puskesmas').value.trim()
+        no_puskesmas: document.getElementById('set-no-puskesmas').value.trim(),
+        warna_tema: warnaTema,
+        running_text: runningText,
+        running_text_active: runningTextActive
       }
     };
 
@@ -1519,7 +1667,7 @@ async function submitSettingsForm(event) {
 
     APP_STATE.settings = Object.assign({}, APP_STATE.settings, updated);
     applyWhiteLabelSettings_();
-    showToast('Pengaturan & Kontak berhasil diperbarui!', 'success');
+    showToast('Pengaturan, Tema & Running Text berhasil diperbarui!', 'success');
   } catch (err) {
     showToast(err.message, 'error');
   } finally {
@@ -1538,7 +1686,7 @@ function renderPagination_(containerId, total, limit, offset, onPageChange) {
 
   if (total <= limit) {
     el.innerHTML = total > 0
-      ? '<span class="text-xs text-light-on-surface-variant">Menampilkan ' + total + ' data</span>'
+      ? '<span class="text-sm text-light-on-surface-variant font-medium">Menampilkan ' + total + ' data</span>'
       : '';
     return;
   }
@@ -1549,10 +1697,10 @@ function renderPagination_(containerId, total, limit, offset, onPageChange) {
   const hasNext = offset + limit < total;
 
   el.innerHTML =
-    '<span class="text-xs text-light-on-surface-variant font-mono">Halaman ' + currentPage + ' dari ' + totalPages + ' (' + total + ' data)</span>' +
+    '<span class="text-sm text-light-on-surface-variant font-mono font-semibold">Hal ' + currentPage + ' / ' + totalPages + ' (' + total + ')</span>' +
     '<div class="flex items-center gap-2">' +
-      '<button type="button" ' + (!hasPrev ? 'disabled' : '') + ' id="' + containerId + '-prev" class="px-3.5 py-1.5 rounded-full bg-white border border-light-outline-variant text-xs font-semibold disabled:opacity-40">← Sebelumnya</button>' +
-      '<button type="button" ' + (!hasNext ? 'disabled' : '') + ' id="' + containerId + '-next" class="px-3.5 py-1.5 rounded-full bg-white border border-light-outline-variant text-xs font-semibold disabled:opacity-40">Berikutnya →</button>' +
+      '<button type="button" ' + (!hasPrev ? 'disabled' : '') + ' id="' + containerId + '-prev" class="px-4 py-2 rounded-full bg-white border border-light-outline-variant text-sm font-bold disabled:opacity-40">← Prev</button>' +
+      '<button type="button" ' + (!hasNext ? 'disabled' : '') + ' id="' + containerId + '-next" class="px-4 py-2 rounded-full bg-white border border-light-outline-variant text-sm font-bold disabled:opacity-40">Next →</button>' +
     '</div>';
 
   const prevBtn = document.getElementById(containerId + '-prev');
