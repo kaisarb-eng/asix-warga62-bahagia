@@ -1,59 +1,53 @@
-/* Fitur yang dipenuhi: #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11, #12 + Ramah Usia 50+ + Tema Warna Dinamis + Running Text */
-
-/**
- * ============================================================================
- * DESIGN SYSTEM & D-EMBOSSED FROSTED GLASSMORPHISM - ASIX-RT62-BAHAGIA
- * Versi Ramah Usia 50+ (Font & Ikon Lebih Besar, Kontras Tinggi),
- * Tema Warna Dinamis Auto-Kontras, Running Text, & Bottom Nav Stylish Modern.
- * ============================================================================
- */
+/* Asix-Warga62-Bahagia — Clean Responsive UI System (Laptop Collapsible Sidebar + Mobile 50+ Friendly) */
 
 :root {
-  /* Token Warna Tema Dinamis (Bisa diubah Admin di Panel White-Label) */
-  --rt62-primary: #0047c1;
-  --rt62-primary-container: #155eef;
-  --rt62-on-primary: #ffffff;
+  /* Token Warna Tema Dinamis (Dikelola Admin di Panel White-Label & Tema) */
+  --rt62-primary: #0047C1;
+  --rt62-primary-container: #155EEF;
+  --rt62-on-primary: #FFFFFF;
   --rt62-primary-soft: rgba(0, 71, 193, 0.12);
 
-  --rt62-secondary: #006d30;
-  --rt62-secondary-container: #92f5a4;
-  --rt62-gold: #d97707;
-  --rt62-tertiary: #7f4300;
-  --rt62-error: #ba1a1a;
-  --rt62-error-container: #ffdad6;
+  --rt62-secondary: #006D30;
+  --rt62-gold: #D97707;
+  --rt62-error: #BA1A1A;
 
-  --rt62-canvas: #faf9fd;
-  --rt62-surface-low: #f2f1f6;
-  --rt62-surface-card: #ffffff;
+  --rt62-canvas: #FAF9FD;
+  --rt62-surface-low: #F2F1F6;
+  --rt62-surface-card: #FFFFFF;
   --rt62-on-surface: #111318;
-  --rt62-on-surface-variant: #323645;
-  --rt62-outline-variant: #b8bcd0;
+  --rt62-on-surface-variant: #334155;
+  --rt62-outline-variant: #CBD5E1;
 
   --rt62-shell-dark: #141519;
-  --rt62-shell-elevated: #26282e;
-  --rt62-on-shell: #f6f5f9;
-  --rt62-shell-muted: #b0b1ba;
+  --rt62-shell-elevated: #23252C;
+  --rt62-on-shell: #F6F5F9;
+  --rt62-shell-muted: #A1A5B2;
 }
 
 /* ============================================================================
- * BASE TYPOGRAPHY: RAMAH USIA 50+ (LEBIH BESAR, TEGAS & KONTRAS TINGGI)
+ * RESET & ANTI-OVERFLOW LOCK (MENCEGAH ZOOM-OUT DI HP & TERPOTONG DI LAPTOP)
  * ============================================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 html {
-  font-size: 18px;
+  font-size: 16px;
   scroll-behavior: smooth;
   font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--rt62-shell-dark);
   color: var(--rt62-on-surface);
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   -webkit-text-size-adjust: 100%;
 }
 
-@media (max-width: 640px) {
-  html {
-    font-size: 17.5px;
-  }
-}
-
 body {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   line-height: 1.5;
 }
 
@@ -69,20 +63,21 @@ body {
   scrollbar-width: none;
 }
 
-/* Penguatan keterbacaan teks abu-abu agar tidak pudar untuk mata usia 50+ */
+/* Penguatan kontras teks abu-abu agar nyaman dibaca usia 50+ */
 .text-light-on-surface-variant {
   color: var(--rt62-on-surface-variant) !important;
 }
 
-/* Ikon Material Symbols lebih tegas & modern */
+/* Ikon Material Symbols tegas & rapi */
 .material-symbols-outlined {
   font-variation-settings: 'FILL' 0, 'wght' 550, 'GRAD' 0, 'opsz' 24;
   line-height: 1;
   vertical-align: middle;
+  user-select: none;
 }
 
 /* ============================================================================
- * OVERRIDE WARNA TEMA DINAMIS + AUTO-KONTRAS (WHITE-LABEL THEME ENGINE)
+ * ENGINE WARNA TEMA DINAMIS + AUTO-KONTRAS
  * ============================================================================ */
 .bg-light-primary {
   background-color: var(--rt62-primary) !important;
@@ -118,16 +113,71 @@ body {
 }
 
 /* ============================================================================
- * RUNNING TEXT BAR (MARQUEE KONTRAS TINGGI DI ATAS HALAMAN)
+ * COLLAPSIBLE SIDEBAR LAPTOP (SEPERTI GEMINI / ASIX-TOKOKU)
+ * ============================================================================ */
+.desktop-sidebar {
+  width: 264px;
+  transition: width 220ms cubic-bezier(0.2, 0, 0, 1);
+  flex-shrink: 0;
+}
+
+.desktop-sidebar.collapsed {
+  width: 80px;
+}
+
+.desktop-sidebar.collapsed .sb-hide {
+  display: none !important;
+}
+
+.desktop-sidebar.collapsed .sb-center {
+  justify-content: center !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.desktop-sidebar.collapsed .sb-header-row {
+  flex-direction: column;
+  gap: 0.65rem;
+  align-items: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.nav-btn {
+  color: var(--rt62-shell-muted);
+}
+
+.nav-btn:hover {
+  color: var(--rt62-on-shell);
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+.nav-btn.active {
+  background: linear-gradient(135deg, var(--rt62-primary) 0%, var(--rt62-primary-container) 100%);
+  color: var(--rt62-on-primary);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+.nav-btn.active .material-symbols-outlined {
+  font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+}
+
+/* ============================================================================
+ * RUNNING TEXT BAR (TERKUNCI RAPAT DI DALAM LAYAR — ANTI MELEBARKAN HALAMAN)
  * ============================================================================ */
 .running-text-bar {
-  background: linear-gradient(90deg, var(--rt62-shell-dark) 0%, #1e222d 100%);
+  width: 100%;
+  max-width: 100%;
+  background: linear-gradient(90deg, #141519 0%, #1e2330 100%);
   color: #ffffff;
   border-bottom: 2px solid var(--rt62-primary);
-  overflow: hidden;
   display: flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 38px;
+  overflow: hidden;
 }
 
 .running-text-badge {
@@ -136,17 +186,20 @@ body {
   font-weight: 700;
   font-size: 0.78rem;
   letter-spacing: 0.04em;
-  padding: 0.45rem 0.85rem;
+  padding: 0.45rem 0.8rem;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   flex-shrink: 0;
   z-index: 2;
-  box-shadow: 4px 0 12px rgba(0, 0, 0, 0.35);
+  box-shadow: 4px 0 10px rgba(0, 0, 0, 0.3);
 }
 
+/* KUNCI UTAMA: width: 0 + flex: 1 1 0% + min-width: 0 mencegah teks nowrap menarik lebar page */
 .running-text-track {
-  flex: 1;
+  flex: 1 1 0%;
+  min-width: 0;
+  width: 0;
   overflow: hidden;
   position: relative;
   white-space: nowrap;
@@ -155,10 +208,11 @@ body {
 .running-text-content {
   display: inline-block;
   padding-left: 100%;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 600;
   color: #fff7ed;
   letter-spacing: 0.01em;
+  will-change: transform;
   animation: rt62Marquee 24s linear infinite;
 }
 
@@ -182,47 +236,36 @@ body {
 .glass-card-light {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(244, 243, 247, 0.90) 100%
+    rgba(255, 255, 255, 0.97) 0%,
+    rgba(244, 243, 248, 0.92) 100%
   );
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(184, 188, 208, 0.75);
+  border: 1px solid rgba(195, 198, 216, 0.75);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 2px rgba(26, 27, 31, 0.05),
-    0 6px 18px rgba(22, 23, 26, 0.06);
-  transition: transform 140ms ease-out, box-shadow 140ms ease-out, border-color 140ms ease-out;
-}
-
-.glass-card-light:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 10px 24px rgba(0, 71, 193, 0.1);
+    0 4px 14px rgba(22, 23, 26, 0.05);
 }
 
 .glass-card-dark {
   background: linear-gradient(
     145deg,
-    rgba(28, 30, 36, 0.84) 0%,
-    rgba(16, 17, 21, 0.90) 100%
+    rgba(24, 27, 34, 0.84) 0%,
+    rgba(14, 16, 20, 0.92) 100%
   );
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.24),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.45),
-    0 10px 26px rgba(0, 0, 0, 0.28);
+    inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
 .glass-pill-dark {
-  background: rgba(20, 21, 25, 0.72);
+  background: rgba(20, 21, 25, 0.74);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .hero-scrim-musholla {
@@ -235,41 +278,23 @@ body {
 }
 
 /* ============================================================================
- * NAVIGASI LAPTOP SIDEBAR & STYLISH MODERN MOBILE BOTTOM NAV (IKON MENONJOL)
+ * MOBILE BOTTOM NAV (PENUH UJUNG KE UJUNG, IKON BESAR STYLISH, SCROLLABLE)
  * ============================================================================ */
-.nav-btn {
-  color: var(--rt62-shell-muted);
-}
-
-.nav-btn:hover {
-  color: var(--rt62-on-shell);
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-.nav-btn.active {
-  background: linear-gradient(135deg, var(--rt62-primary) 0%, var(--rt62-primary-container) 100%);
-  color: var(--rt62-on-primary);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 6px 16px rgba(0, 0, 0, 0.32);
-}
-
-/* Bottom Nav HP Stylish Modern (Penuh Ujung ke Ujung, Ikon Besar & Menonjol) */
 .mobile-bottom-nav {
-  background: linear-gradient(180deg, rgba(24, 26, 32, 0.96) 0%, rgba(14, 15, 19, 0.99) 100%);
+  background: linear-gradient(180deg, rgba(22, 24, 30, 0.97) 0%, rgba(14, 15, 19, 0.99) 100%);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.35);
-  padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32);
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
 .m-nav-btn {
   position: relative;
-  color: #c8cad4;
+  color: #cbd5e1;
   border-radius: 16px;
   transition: all 180ms cubic-bezier(0.2, 0, 0, 1);
+  flex-shrink: 0;
 }
 
 .m-nav-btn .material-symbols-outlined {
@@ -281,10 +306,10 @@ body {
 .m-nav-btn.active {
   background: linear-gradient(145deg, var(--rt62-primary) 0%, var(--rt62-primary-container) 100%);
   color: var(--rt62-on-primary);
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.35),
-    0 6px 16px rgba(0, 0, 0, 0.4);
+    0 6px 16px rgba(0, 0, 0, 0.38);
 }
 
 .m-nav-btn.active .material-symbols-outlined {
@@ -292,35 +317,25 @@ body {
   transform: scale(1.08);
 }
 
-.m-nav-btn[data-mnav="darurat"] {
-  color: #fca5a5;
-}
-
-.m-nav-btn[data-mnav="darurat"].active {
-  background: linear-gradient(145deg, #dc2626 0%, #991b1b 100%);
-  color: #ffffff;
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.35),
-    0 6px 16px rgba(220, 38, 38, 0.45);
-}
-
 /* ============================================================================
- * FILTER CHIPS, SUB-TABS, TABEL IURAN & STATUS BADGES
+ * CHIPS, SUB-TABS, THEME SWATCH & STATUS BADGES
  * ============================================================================ */
 .kat-chip,
 .blok-chip,
 .dir-chip,
 .keu-subtab,
+.kontak-subtab,
 .adm-tab {
   background-color: var(--rt62-surface-card);
   color: var(--rt62-on-surface);
-  border: 1.5px solid rgba(184, 188, 208, 0.85);
+  border: 1.5px solid #cbd5e1;
 }
 
 .kat-chip:hover,
 .blok-chip:hover,
 .dir-chip:hover,
 .keu-subtab:hover,
+.kontak-subtab:hover,
 .adm-tab:hover {
   background-color: var(--rt62-surface-low);
 }
@@ -329,20 +344,27 @@ body {
 .blok-chip.active,
 .dir-chip.active,
 .keu-subtab.active,
+.kontak-subtab.active,
 .adm-tab.active {
   background-color: var(--rt62-primary);
   color: var(--rt62-on-primary);
   border-color: var(--rt62-primary);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
 }
 
-/* Preset Swatch Warna Tema di Panel Admin */
+.kontak-subtab[data-ktab="darurat"].active {
+  background-color: #BA1A1A;
+  color: #FFFFFF;
+  border-color: #BA1A1A;
+}
+
+/* Swatch Warna Tema di Panel Admin */
 .theme-swatch {
   width: 40px;
   height: 40px;
   border-radius: 9999px;
   border: 3px solid #ffffff;
-  box-shadow: 0 0 0 1.5px rgba(22, 23, 26, 0.25);
+  box-shadow: 0 0 0 1.5px rgba(20, 21, 25, 0.25);
   cursor: pointer;
   transition: transform 140ms ease, box-shadow 140ms ease;
 }
@@ -352,11 +374,11 @@ body {
 }
 
 .theme-swatch.selected {
-  box-shadow: 0 0 0 3px #16171a;
+  box-shadow: 0 0 0 3px #141519;
   transform: scale(1.08);
 }
 
-/* Status Pills Lebih Jelas & Kontras */
+/* Status Pills Kontras Tinggi */
 .badge-lunas {
   background-color: #dcfce7;
   color: #005c28;
@@ -387,9 +409,9 @@ body {
   border: 1.5px solid #818cf8;
 }
 
-/* Animasi Transisi Halus View & Dialog */
+/* Animasi View & Dialog */
 .app-view {
-  animation: viewFadeIn 200ms cubic-bezier(0.2, 0, 0, 1);
+  animation: viewFadeIn 180ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 @keyframes viewFadeIn {
