@@ -374,7 +374,8 @@
                       <th class="py-3.5 px-2.5 sm:px-4">Nama Warga</th>
                       <th class="py-3.5 px-2.5 sm:px-4 hidden sm:table-cell">Status Hunian</th>
                       <th class="py-3.5 px-2.5 sm:px-4 whitespace-nowrap">Periode</th>
-                      <th class="py-3.5 px-2.5 sm:px-4 text-right whitespace-nowrap">Status Iuran</th>
+                      <th class="py-3.5 px-2.5 sm:px-4 whitespace-nowrap">Status Iuran</th>
+                      <th class="py-3.5 px-2.5 sm:px-4 whitespace-nowrap">Keterangan</th>
                     </tr>
                   </thead>
                   <tbody id="warga-iuran-tbody" class="divide-y divide-light-outline-variant/60 text-sm sm:text-base"></tbody>
@@ -682,7 +683,7 @@
           </div>
 
           <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-            <button type="button" onclick="switchAdminTab('warga')" data-admtab="warga" class="adm-tab active px-4 py-2.5 rounded-full text-sm font-bold shrink-0">Warga &amp; Iuran (94)</button>
+            <button type="button" onclick="switchAdminTab('warga')" data-admtab="warga" class="adm-tab active px-4 py-2.5 rounded-full text-sm font-bold shrink-0">Warga &amp; Iuran (<span id="adm-tab-warga-count">94</span>)</button>
             <button type="button" onclick="switchAdminTab('kas')" data-admtab="kas" class="adm-tab px-4 py-2.5 rounded-full text-sm font-bold shrink-0">Kas &amp; Nota</button>
             <button type="button" onclick="switchAdminTab('berita')" data-admtab="berita" class="adm-tab px-4 py-2.5 rounded-full text-sm font-bold shrink-0">Berita RT</button>
             <button type="button" onclick="switchAdminTab('layanan')" data-admtab="layanan" class="adm-tab px-4 py-2.5 rounded-full text-sm font-bold shrink-0">Surat &amp; Aduan</button>
@@ -691,9 +692,30 @@
           </div>
 
           <div id="adm-panel-warga" class="adm-panel space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <input type="search" id="adm-warga-search" oninput="renderAdminWargaTable()" placeholder="Cari ID Hunian, Nama, atau No WA..." class="w-full sm:w-80 rounded-full border-light-outline-variant bg-white text-base px-4 py-2.5">
-              <button type="button" onclick="openWargaModal()" class="px-5 py-2.5 rounded-full bg-light-primary text-white text-sm font-bold flex items-center gap-1.5 self-start">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                <input type="search" id="adm-warga-search" oninput="renderAdminWargaTable()" placeholder="Cari ID Hunian, Nama, WA, atau Ket..." class="w-full sm:w-72 rounded-full border-light-outline-variant bg-white text-base px-4 py-2.5">
+
+                <!-- Pill Counter & Filter Cepat: Sudah Bayar (Lunas) -->
+                <button type="button" id="pill-filter-lunas" onclick="toggleAdminIuranFilter('Lunas')" title="Klik untuk menampilkan hunian Lunas saja" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold badge-lunas cursor-pointer transition-all hover:opacity-90 active:scale-95">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
+                  <span>Lunas: <strong id="count-warga-lunas" class="font-mono">0</strong>/<span class="count-warga-total font-mono">0</span></span>
+                </button>
+
+                <!-- Pill Counter & Filter Cepat: Belum Bayar (Belum Lunas) -->
+                <button type="button" id="pill-filter-belum" onclick="toggleAdminIuranFilter('Belum Lunas')" title="Klik untuk menampilkan hunian Belum Lunas saja" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold badge-belum cursor-pointer transition-all hover:opacity-90 active:scale-95">
+                  <span class="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0"></span>
+                  <span>Belum Lunas: <strong id="count-warga-belum" class="font-mono">0</strong>/<span class="count-warga-total font-mono">0</span></span>
+                </button>
+
+                <!-- Reset Filter Cepat (Muncul saat filter Lunas/Belum Lunas aktif) -->
+                <button type="button" id="pill-filter-reset" onclick="toggleAdminIuranFilter('SEMUA')" class="hidden inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-bold bg-light-surface-container text-light-on-surface border border-light-outline-variant hover:bg-light-outline-variant/40 transition-all">
+                  <span>Tampilkan Semua</span>
+                  <span class="material-symbols-outlined text-[15px]">close</span>
+                </button>
+              </div>
+
+              <button type="button" onclick="openWargaModal()" class="px-5 py-2.5 rounded-full bg-light-primary text-white text-sm font-bold flex items-center gap-1.5 self-start lg:self-auto shrink-0">
                 <span class="material-symbols-outlined text-[20px]">person_add</span>
                 <span>Tambah Hunian Warga</span>
               </button>
@@ -708,6 +730,7 @@
                       <th class="py-3.5 px-3 whitespace-nowrap">No. Telp WA</th>
                       <th class="py-3.5 px-3 whitespace-nowrap">Status</th>
                       <th class="py-3.5 px-3 whitespace-nowrap">Iuran Bulan Ini</th>
+                      <th class="py-3.5 px-3 whitespace-nowrap">Keterangan</th>
                       <th class="py-3.5 px-3 text-right whitespace-nowrap">Aksi</th>
                     </tr>
                   </thead>
@@ -993,6 +1016,10 @@
             <option value="Belum Lunas">Belum Lunas</option>
           </select>
         </div>
+      </div>
+      <div>
+        <label for="crud-warga-keterangan" class="block text-sm font-bold mb-1">Keterangan Iuran (Opsional)</label>
+        <textarea id="crud-warga-keterangan" rows="2" placeholder="Contoh: Okt-Des, atau Bayar 3 bln Nov26 - Jan27..." class="w-full rounded-xl border-light-outline-variant text-base py-2"></textarea>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeModal('modal-crud-warga')" class="px-5 py-2.5 rounded-full border border-light-outline-variant text-sm font-bold">Batal</button>
