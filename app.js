@@ -1,11 +1,4 @@
-// Fitur yang dipenuhi: #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11, #12 + Ramah Usia 50+ + Tema Warna Auto-Kontras + Running Text + Perbaikan Tombol Admin HP
-
-/**
- * ============================================================================
- * FRONTEND CONTROLLER, API CLIENT & STATE ENGINE - ASIX-RT62-BAHAGIA
- * Menghubungkan index.html + style.css ke Google Apps Script Web App API
- * ============================================================================
- */
+// Asix-Warga62-Bahagia — Clean Rebuild Frontend Controller (Collapsible Sidebar + Kontak & Aduan Terpadu + Tema Dinamis + Running Text)
 
 const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwiGIotLCFK02NGWQvlFkUlxFSZAXcLBC6D1je7ULFou0wsz08v-hDDfmgoRdJa7Lb_/exec';
 
@@ -14,10 +7,11 @@ const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwiGIotLCFK02NGWQvl
  */
 const APP_STATE = {
   currentView: 'beranda',
+  currentKontakTab: 'darurat',
   isAdmin: false,
   adminPassword: '',
   settings: {
-    nama_aplikasi: 'asix-rt62-bahagia',
+    nama_aplikasi: 'Asix-Warga62-Bahagia',
     judul_wilayah: 'Puri Indah RT62 / RW10 Bahagia, Sidoarjo',
     tagline: 'Bersih - Aman - Hijau - Agamis - Guyub - Inovatif - Atraktif',
     alamat_sekretariat: 'FB06A-RT62-RW10, Puri Indah, Sidoarjo',
@@ -72,12 +66,44 @@ let debounceTimers = {};
  * ============================================================================
  */
 document.addEventListener('DOMContentLoaded', function() {
-  initLocalDemoStore_();
+  initDesktopSidebarState_();
   applyThemeColor_(APP_STATE.settings.warna_tema);
   updateSyncBadge_();
   updateAdminUiState_();
+  switchKontakTab('darurat');
   refreshAllData();
 });
+
+function initDesktopSidebarState_() {
+  try {
+    const saved = localStorage.getItem('rt62_sidebar_collapsed');
+    if (saved === 'true') {
+      setDesktopSidebarCollapsed_(true);
+    }
+  } catch (e) {
+    // Abaikan jika storage diblokir
+  }
+}
+
+function toggleDesktopSidebar() {
+  const sidebar = document.getElementById('desktop-sidebar');
+  if (!sidebar) return;
+  const nextCollapsed = !sidebar.classList.contains('collapsed');
+  setDesktopSidebarCollapsed_(nextCollapsed);
+  try {
+    localStorage.setItem('rt62_sidebar_collapsed', nextCollapsed ? 'true' : 'false');
+  } catch (e) {}
+}
+
+function setDesktopSidebarCollapsed_(collapsed) {
+  const sidebar = document.getElementById('desktop-sidebar');
+  const icon = document.getElementById('sidebar-toggle-icon');
+  if (!sidebar) return;
+  sidebar.classList.toggle('collapsed', collapsed);
+  if (icon) {
+    icon.textContent = collapsed ? 'menu' : 'menu_open';
+  }
+}
 
 function updateSyncBadge_() {
   const badge = document.getElementById('sync-badge-desktop');
@@ -85,11 +111,11 @@ function updateSyncBadge_() {
   if (!GAS_API_URL) {
     badge.innerHTML =
       '<span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>' +
-      '<span class="truncate" title="Isi konstanta GAS_API_URL di app.js untuk sinkronisasi online">Mode Preview Lokal</span>';
+      '<span class="sb-hide truncate">Mode Preview Lokal</span>';
   } else {
     badge.innerHTML =
       '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>' +
-      '<span class="truncate">Terhubung Google Sheets</span>';
+      '<span class="sb-hide truncate">Terhubung Google Sheets</span>';
   }
 }
 
@@ -212,12 +238,18 @@ function togglePasswordVisibility(inputId, iconId) {
 
 /**
  * ============================================================================
- * NAVIGASI VIEW & DIALOG HELPER
+ * NAVIGASI VIEW & SUB-TAB KONTAK & ADUAN
  * ============================================================================
  */
 function navigateTo(viewId) {
   if (viewId === 'admin' && !APP_STATE.isAdmin) {
     openModal('modal-login-admin');
+    return;
+  }
+
+  // Backward-compatible redirect jika masih ada pemanggilan lama
+  if (viewId === 'darurat' || viewId === 'direktori' || viewId === 'aduan') {
+    navigateToKontakTab(viewId);
     return;
   }
 
@@ -244,6 +276,23 @@ function navigateTo(viewId) {
 
   updateAdminUiState_();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchKontakTab(tabName) {
+  APP_STATE.currentKontakTab = tabName;
+  document.querySelectorAll('.kontak-subtab').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-ktab') === tabName);
+  });
+  document.querySelectorAll('.kontak-panel').forEach(function(panel) {
+    panel.classList.add('hidden');
+  });
+  const target = document.getElementById('kontak-panel-' + tabName);
+  if (target) target.classList.remove('hidden');
+}
+
+function navigateToKontakTab(tabName) {
+  switchKontakTab(tabName || 'darurat');
+  navigateTo('kontak');
 }
 
 function openModal(dialogId) {
@@ -279,7 +328,7 @@ function showToast(message, type) {
   const cls = palette[type] || palette.info;
 
   const toast = document.createElement('div');
-  toast.className = 'pointer-events-auto px-4 py-3.5 rounded-2xl border shadow-xl text-sm font-semibold flex items-center justify-between gap-3 transition-all ' + cls;
+  toast.className = 'pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-sm font-semibold flex items-center justify-between gap-3 transition-all ' + cls;
   toast.innerHTML =
     '<span>' + escapeHtml_(message) + '</span>' +
     '<button type="button" onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 font-bold text-base">✕</button>';
@@ -292,14 +341,10 @@ function showToast(message, type) {
 
 /**
  * ============================================================================
- * HTTP CLIENT ANTI-CORS (GOOGLE APPS SCRIPT) + FALLBACK DEMO LOKAL
+ * HTTP CLIENT ANTI-CORS (GOOGLE APPS SCRIPT)
  * ============================================================================
  */
 async function apiGet(action, paramsObj) {
-  if (!GAS_API_URL) {
-    return localMockGet_(action, paramsObj || {});
-  }
-
   const url = new URL(GAS_API_URL);
   url.searchParams.set('action', action);
   if (paramsObj) {
@@ -322,10 +367,6 @@ async function apiGet(action, paramsObj) {
 }
 
 async function apiPost(payload) {
-  if (!GAS_API_URL) {
-    return localMockPost_(payload);
-  }
-
   const res = await fetch(GAS_API_URL, {
     method: 'POST',
     redirect: 'follow',
@@ -344,7 +385,7 @@ async function apiPost(payload) {
 
 /**
  * ============================================================================
- * KOMPRESI GAMBAR CANVAS SEBELUM UPLOAD BASE64 (#4, #7, #10)
+ * KOMPRESI GAMBAR CANVAS SEBELUM UPLOAD BASE64
  * ============================================================================
  */
 function compressImageToBase64_(file, maxWidth, quality) {
@@ -425,7 +466,7 @@ async function handleAssetFileChange(inputEl, stateUploadKey) {
 
 /**
  * ============================================================================
- * FITUR #1: BERANDA, IDENTITAS DINAMIS, TEMA WARNA & RUNNING TEXT
+ * BERANDA, IDENTITAS DINAMIS, TEMA WARNA & RUNNING TEXT
  * ============================================================================
  */
 async function loadDashboardData() {
@@ -443,8 +484,8 @@ async function loadDashboardData() {
     renderBerandaKas_(data.latestKas || []);
 
     if (data.layananCount) {
-      document.getElementById('stat-surat-diproses').textContent = data.layananCount.suratDiproses || 0;
-      document.getElementById('stat-aduan-aktif').textContent = data.layananCount.aduanAktif || 0;
+      setText_('stat-surat-diproses', data.layananCount.suratDiproses || 0);
+      setText_('stat-aduan-aktif', data.layananCount.aduanAktif || 0);
     }
   } catch (err) {
     showToast(err.message, 'error');
@@ -453,7 +494,7 @@ async function loadDashboardData() {
 
 function applyWhiteLabelSettings_() {
   const s = APP_STATE.settings;
-  const appName = s.nama_aplikasi || 'asix-rt62-bahagia';
+  const appName = s.nama_aplikasi || 'Asix-Warga62-Bahagia';
   const tagline = s.tagline || 'Bersih - Aman - Hijau - Agamis - Guyub - Inovatif - Atraktif';
   const alamat = s.alamat_sekretariat || 'FB06A-RT62-RW10, Puri Indah, Sidoarjo';
   const wilayah = s.judul_wilayah || 'Puri Indah RT62 / RW10 Bahagia, Sidoarjo';
@@ -461,7 +502,7 @@ function applyWhiteLabelSettings_() {
   const mushollaUrl = s.banner_musholla_url || 'assets/bg-musholla-rt62.webp';
   const posUrl = s.banner_pos_url || 'assets/bg-pos-rt62.webp';
 
-  // Terapkan Tema Warna Dinamis
+  // Terapkan Tema Warna
   applyThemeColor_(s.warna_tema || '#0047C1');
 
   // Terapkan Running Text
@@ -543,20 +584,20 @@ function renderBerandaBerita_(items) {
   if (!container) return;
 
   if (!items.length) {
-    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/70 text-center text-sm text-light-on-surface-variant">Belum ada pengumuman terbaru.</div>';
+    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/80 text-center text-base text-light-on-surface-variant">Belum ada pengumuman terbaru.</div>';
     return;
   }
 
   container.innerHTML = items.slice(0, 3).map(function(b) {
     return (
-      '<article onclick="openBeritaDetail(\'' + escapeAttr_(b.ID_Berita) + '\')" class="cursor-pointer p-4 rounded-2xl bg-white border border-light-outline-variant/70 hover:border-light-primary transition-all flex gap-3.5 items-start shadow-sm">' +
+      '<article onclick="openBeritaDetail(\'' + escapeAttr_(b.ID_Berita) + '\')" class="cursor-pointer p-4 rounded-2xl bg-white border border-light-outline-variant/80 hover:border-light-primary transition-all flex gap-3.5 items-start shadow-sm">' +
         (b.Foto_URL
-          ? '<img src="' + escapeAttr_(b.Foto_URL) + '" alt="" class="w-22 h-22 w-20 h-20 rounded-xl object-cover shrink-0 bg-light-surface-container">'
+          ? '<img src="' + escapeAttr_(b.Foto_URL) + '" alt="" class="w-20 h-20 rounded-xl object-cover shrink-0 bg-light-surface-container">'
           : '<div class="w-20 h-20 rounded-xl bg-light-primary/10 text-light-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[30px]">campaign</span></div>') +
         '<div class="min-w-0 flex-1">' +
           '<div class="flex items-center gap-2 mb-1 flex-wrap">' +
-            '<span class="px-3 py-0.5 rounded-full bg-light-primary/10 text-light-primary text-xs font-bold">' + escapeHtml_(b.Kategori) + '</span>' +
-            '<span class="font-mono text-xs text-light-on-surface-variant font-medium">' + escapeHtml_(b.Tanggal) + '</span>' +
+            '<span class="px-2.5 py-0.5 rounded-full bg-light-primary/10 text-light-primary text-xs font-bold">' + escapeHtml_(b.Kategori) + '</span>' +
+            '<span class="font-mono text-xs text-light-on-surface-variant font-semibold">' + escapeHtml_(b.Tanggal) + '</span>' +
           '</div>' +
           '<h4 class="font-headline font-bold text-lg text-light-on-surface line-clamp-2 leading-snug">' + escapeHtml_(b.Judul) + '</h4>' +
           '<p class="text-sm text-light-on-surface-variant line-clamp-2 mt-1">' + escapeHtml_(b.Ringkasan) + '</p>' +
@@ -580,7 +621,7 @@ function renderBerandaKas_(items) {
     return (
       '<div class="py-3 flex items-center justify-between gap-3">' +
         '<div class="min-w-0">' +
-          '<p class="text-sm font-bold text-light-on-surface truncate">' + escapeHtml_(k.Keterangan) + '</p>' +
+          '<p class="text-sm sm:text-base font-bold text-light-on-surface truncate">' + escapeHtml_(k.Keterangan) + '</p>' +
           '<p class="font-mono text-xs text-light-on-surface-variant mt-0.5">' + escapeHtml_(k.Tanggal) + ' • ' + escapeHtml_(k.Kategori) + '</p>' +
         '</div>' +
         '<span class="font-mono font-bold text-sm sm:text-base tabular-nums shrink-0 ' + (isMasuk ? 'text-light-secondary' : 'text-light-error') + '">' +
@@ -593,7 +634,7 @@ function renderBerandaKas_(items) {
 
 /**
  * ============================================================================
- * FITUR #2 & #11: PORTAL INFORMASI, FILTER KATEGORI & PAGINATION
+ * PORTAL INFORMASI, FILTER KATEGORI & PAGINATION
  * ============================================================================
  */
 function setBeritaKategori(kategori) {
@@ -643,24 +684,24 @@ function renderBeritaGrid_() {
   if (!grid) return;
 
   if (!APP_STATE.beritaItems.length) {
-    grid.innerHTML = '<div class="col-span-full p-8 rounded-2xl bg-white border border-light-outline-variant/70 text-center text-base text-light-on-surface-variant">Tidak ada pengumuman yang sesuai filter pencarian.</div>';
+    grid.innerHTML = '<div class="col-span-full p-8 rounded-2xl bg-white border border-light-outline-variant/80 text-center text-base text-light-on-surface-variant">Tidak ada pengumuman yang sesuai filter pencarian.</div>';
     return;
   }
 
   grid.innerHTML = APP_STATE.beritaItems.map(function(b) {
     return (
-      '<article class="rounded-2xl bg-white border border-light-outline-variant/70 overflow-hidden flex flex-col justify-between shadow-sm hover:border-light-primary transition-all">' +
+      '<article class="rounded-2xl bg-white border border-light-outline-variant/80 overflow-hidden flex flex-col justify-between shadow-sm hover:border-light-primary transition-all">' +
         '<div>' +
           (b.Foto_URL
             ? '<img src="' + escapeAttr_(b.Foto_URL) + '" alt="' + escapeAttr_(b.Judul) + '" class="w-full h-48 object-cover bg-light-surface-container">'
-            : '<div class="w-full h-40 bg-light-primary flex items-center justify-center text-white"><span class="material-symbols-outlined text-5xl">campaign</span></div>') +
-          '<div class="p-4 sm:p-5 space-y-2.5">' +
+            : '<div class="w-full h-36 bg-light-primary flex items-center justify-center text-white"><span class="material-symbols-outlined text-5xl">campaign</span></div>') +
+          '<div class="p-4 sm:p-5 space-y-2">' +
             '<div class="flex items-center justify-between gap-2">' +
-              '<span class="px-3 py-1 rounded-full bg-light-primary/10 text-light-primary text-xs font-bold">' + escapeHtml_(b.Kategori) + '</span>' +
+              '<span class="px-3 py-0.5 rounded-full bg-light-primary/10 text-light-primary text-xs font-bold">' + escapeHtml_(b.Kategori) + '</span>' +
               '<span class="font-mono text-xs text-light-on-surface-variant font-semibold">' + escapeHtml_(b.Tanggal) + '</span>' +
             '</div>' +
             '<h3 class="font-headline font-bold text-xl text-light-on-surface leading-snug">' + escapeHtml_(b.Judul) + '</h3>' +
-            '<p class="text-sm text-light-on-surface-variant line-clamp-3">' + escapeHtml_(b.Ringkasan) + '</p>' +
+            '<p class="text-sm sm:text-base text-light-on-surface-variant line-clamp-3">' + escapeHtml_(b.Ringkasan) + '</p>' +
           '</div>' +
         '</div>' +
         '<div class="px-4 sm:px-5 pb-4 pt-1">' +
@@ -700,7 +741,7 @@ function openBeritaDetail(idBerita) {
 
 /**
  * ============================================================================
- * FITUR #3, #10, #11: TRANSPARANSI KAS, CEK IURAN PER BLOK & BUKTI NOTA
+ * TRANSPARANSI KAS, CEK IURAN PER BLOK & BUKTI NOTA
  * ============================================================================
  */
 function switchKeuTab(tabName) {
@@ -765,7 +806,7 @@ function renderWargaIuranTable_() {
   if (!tbody) return;
 
   if (!APP_STATE.wargaIuranItems.length) {
-    tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-sm text-light-on-surface-variant">Data hunian tidak ditemukan.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-base text-light-on-surface-variant">Data hunian tidak ditemukan.</td></tr>';
     return;
   }
 
@@ -773,11 +814,11 @@ function renderWargaIuranTable_() {
     const isLunas = String(w.Status_Iuran_Bulan_Ini).toLowerCase() === 'lunas';
     return (
       '<tr class="hover:bg-light-surface-container-low/70 transition-colors">' +
-        '<td class="py-3.5 px-3 sm:px-4 font-mono font-bold text-sm sm:text-base text-light-primary whitespace-nowrap">' + escapeHtml_(w.ID_Hunian) + '</td>' +
-        '<td class="py-3.5 px-3 sm:px-4 font-semibold text-sm sm:text-base text-light-on-surface">' + escapeHtml_(w.NAMA) + '</td>' +
-        '<td class="py-3.5 px-3 sm:px-4 hidden sm:table-cell text-sm text-light-on-surface-variant">' + escapeHtml_(w.Status_Hunian) + '</td>' +
-        '<td class="py-3.5 px-3 sm:px-4 font-mono text-xs sm:text-sm text-light-on-surface-variant whitespace-nowrap">' + escapeHtml_(w.Periode_Iuran) + '</td>' +
-        '<td class="py-3.5 px-3 sm:px-4 text-right whitespace-nowrap">' +
+        '<td class="py-3.5 px-2.5 sm:px-4 font-mono font-bold text-sm sm:text-base text-light-primary whitespace-nowrap">' + escapeHtml_(w.ID_Hunian) + '</td>' +
+        '<td class="py-3.5 px-2.5 sm:px-4 font-semibold text-sm sm:text-base text-light-on-surface">' + escapeHtml_(w.NAMA) + '</td>' +
+        '<td class="py-3.5 px-2.5 sm:px-4 hidden sm:table-cell text-sm text-light-on-surface-variant">' + escapeHtml_(w.Status_Hunian) + '</td>' +
+        '<td class="py-3.5 px-2.5 sm:px-4 font-mono text-xs sm:text-sm text-light-on-surface-variant whitespace-nowrap">' + escapeHtml_(w.Periode_Iuran) + '</td>' +
+        '<td class="py-3.5 px-2.5 sm:px-4 text-right whitespace-nowrap">' +
           '<span class="inline-block px-3 py-1 rounded-full text-xs sm:text-sm font-bold ' + (isLunas ? 'badge-lunas' : 'badge-belum') + '">' +
             escapeHtml_(w.Status_Iuran_Bulan_Ini) +
           '</span>' +
@@ -792,21 +833,21 @@ function renderMutasiKasList_() {
   if (!container) return;
 
   if (!APP_STATE.mutasiKasItems.length) {
-    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/70 text-center text-sm text-light-on-surface-variant">Belum ada data mutasi kas.</div>';
+    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/80 text-center text-base text-light-on-surface-variant">Belum ada data mutasi kas.</div>';
     return;
   }
 
   container.innerHTML = APP_STATE.mutasiKasItems.map(function(k) {
     const isMasuk = String(k.Jenis).toLowerCase() === 'masuk';
     return (
-      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">' +
+      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">' +
         '<div class="space-y-1 min-w-0">' +
           '<div class="flex items-center gap-2 flex-wrap">' +
-            '<span class="font-mono text-xs px-2.5 py-0.5 rounded-md bg-light-surface-container-low text-light-on-surface-variant font-semibold">' + escapeHtml_(k.ID_Kas) + '</span>' +
+            '<span class="font-mono text-xs px-2.5 py-0.5 rounded-md bg-light-surface-container-low text-light-on-surface-variant font-bold">' + escapeHtml_(k.ID_Kas) + '</span>' +
             '<span class="text-sm font-bold text-light-primary">' + escapeHtml_(k.Kategori) + '</span>' +
             '<span class="font-mono text-xs text-light-on-surface-variant">' + escapeHtml_(k.Tanggal) + '</span>' +
           '</div>' +
-          '<p class="text-base font-semibold text-light-on-surface">' + escapeHtml_(k.Keterangan) + '</p>' +
+          '<p class="text-base font-bold text-light-on-surface">' + escapeHtml_(k.Keterangan) + '</p>' +
         '</div>' +
         '<div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">' +
           (k.Bukti_URL
@@ -826,7 +867,7 @@ function renderMutasiKasList_() {
 
 /**
  * ============================================================================
- * FITUR #6, #7, #12: LAYANAN SURAT PENGANTAR, KOTAK ADUAN & TERUSKAN KE WA
+ * SURAT PENGANTAR & KOTAK ADUAN
  * ============================================================================
  */
 async function loadLayananStatusData() {
@@ -846,14 +887,14 @@ function renderSuratStatusList_() {
   if (!container) return;
 
   if (!APP_STATE.suratList.length) {
-    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/70 text-center text-sm text-light-on-surface-variant">Belum ada pengajuan surat pengantar.</div>';
+    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/80 text-center text-base text-light-on-surface-variant">Belum ada pengajuan surat pengantar.</div>';
     return;
   }
 
   container.innerHTML = APP_STATE.suratList.map(function(s) {
     const isSelesai = String(s.Status).toLowerCase() === 'selesai';
     return (
-      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 space-y-1.5 shadow-sm">' +
+      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/80 space-y-1.5 shadow-sm">' +
         '<div class="flex items-center justify-between gap-2">' +
           '<span class="font-mono font-bold text-sm text-light-primary">' + escapeHtml_(s.ID_Surat) + '</span>' +
           '<span class="px-3 py-1 rounded-full text-xs font-bold ' + (isSelesai ? 'badge-selesai' : 'badge-diproses') + '">' +
@@ -861,7 +902,7 @@ function renderSuratStatusList_() {
           '</span>' +
         '</div>' +
         '<p class="font-bold text-base text-light-on-surface">Surat ' + escapeHtml_(s.Jenis_Surat) + ' — ' + escapeHtml_(s.Nama_Pemohon) + ' (Blok ' + escapeHtml_(s.Blok_Hunian) + ')</p>' +
-        '<p class="text-sm text-light-on-surface-variant">' + escapeHtml_(s.Keperluan) + '</p>' +
+        '<p class="text-sm sm:text-base text-light-on-surface-variant">' + escapeHtml_(s.Keperluan) + '</p>' +
         '<p class="font-mono text-xs text-light-outline pt-1">Tgl: ' + escapeHtml_(s.Tanggal) + ' • WA: ' + escapeHtml_(s.No_WA) + '</p>' +
       '</div>'
     );
@@ -909,7 +950,7 @@ function renderAduanStatusList_() {
   if (!container) return;
 
   if (!APP_STATE.aduanList.length) {
-    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/70 text-center text-sm text-light-on-surface-variant">Belum ada laporan aduan warga.</div>';
+    container.innerHTML = '<div class="p-6 rounded-2xl bg-white border border-light-outline-variant/80 text-center text-base text-light-on-surface-variant">Belum ada laporan aduan warga.</div>';
     return;
   }
 
@@ -917,14 +958,14 @@ function renderAduanStatusList_() {
     const st = String(a.Status || 'Baru').toLowerCase();
     const badgeCls = st === 'selesai' ? 'badge-selesai' : (st === 'ditindaklanjuti' ? 'badge-diproses' : 'badge-baru');
     return (
-      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 flex gap-3.5 justify-between items-start shadow-sm">' +
+      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/80 flex gap-3.5 justify-between items-start shadow-sm">' +
         '<div class="space-y-1.5 min-w-0 flex-1">' +
           '<div class="flex items-center gap-2 flex-wrap">' +
             '<span class="font-mono font-bold text-sm text-light-primary">' + escapeHtml_(a.ID_Aduan) + '</span>' +
             '<span class="px-2.5 py-0.5 rounded-md bg-light-surface-container-low text-xs font-bold">' + escapeHtml_(a.Kategori) + '</span>' +
             '<span class="px-3 py-0.5 rounded-full text-xs font-bold ' + badgeCls + '">' + escapeHtml_(a.Status) + '</span>' +
           '</div>' +
-          '<p class="text-base font-semibold text-light-on-surface">' + escapeHtml_(a.Deskripsi) + '</p>' +
+          '<p class="text-base font-bold text-light-on-surface">' + escapeHtml_(a.Deskripsi) + '</p>' +
           '<p class="font-mono text-xs text-light-on-surface-variant">Pelapor: ' + escapeHtml_(a.Nama_Pelapor) + ' (Blok ' + escapeHtml_(a.Blok_Hunian) + ') • ' + escapeHtml_(a.Tanggal) + '</p>' +
         '</div>' +
         (a.Foto_URL
@@ -984,7 +1025,7 @@ function openTiketWhatsappModal_(title, ticketId, summaryText, targetPhone) {
 
 /**
  * ============================================================================
- * FITUR #8: DIREKTORI PENGURUS & UMKM WARGA
+ * DIREKTORI PENGURUS & UMKM WARGA
  * ============================================================================
  */
 function setDirTipe(tipe) {
@@ -1019,7 +1060,7 @@ function renderDirektoriGrid_() {
   if (!grid) return;
 
   if (!APP_STATE.direktoriItems.length) {
-    grid.innerHTML = '<div class="col-span-full p-8 rounded-2xl bg-white border border-light-outline-variant/70 text-center text-sm text-light-on-surface-variant">Data direktori tidak ditemukan.</div>';
+    grid.innerHTML = '<div class="col-span-full p-8 rounded-2xl bg-white border border-light-outline-variant/80 text-center text-base text-light-on-surface-variant">Data direktori tidak ditemukan.</div>';
     return;
   }
 
@@ -1031,7 +1072,7 @@ function renderDirektoriGrid_() {
       : 'Assalamualaikum ' + d.Nama + ' (' + d.Peran_Usaha + ' RT62), mohon izin koordinasi.';
 
     return (
-      '<div class="p-4 sm:p-5 rounded-2xl bg-white border border-light-outline-variant/70 flex flex-col justify-between gap-3.5 shadow-sm">' +
+      '<div class="p-4 sm:p-5 rounded-2xl bg-white border border-light-outline-variant/80 flex flex-col justify-between gap-3.5 shadow-sm">' +
         '<div class="space-y-1.5">' +
           '<div class="flex items-center justify-between gap-2">' +
             '<span class="px-3 py-0.5 rounded-full text-xs font-bold ' + (isUmkm ? 'bg-amber-100 text-amber-900' : 'bg-light-primary/10 text-light-primary') + '">' +
@@ -1040,7 +1081,7 @@ function renderDirektoriGrid_() {
             '<span class="font-mono text-sm font-bold text-light-on-surface-variant">Blok ' + escapeHtml_(d.Blok) + '</span>' +
           '</div>' +
           '<h3 class="font-headline font-bold text-xl text-light-on-surface leading-snug">' + escapeHtml_(d.Nama) + '</h3>' +
-          '<p class="text-sm font-bold text-light-secondary">' + escapeHtml_(d.Peran_Usaha) + '</p>' +
+          '<p class="text-sm sm:text-base font-bold text-light-secondary">' + escapeHtml_(d.Peran_Usaha) + '</p>' +
           '<p class="text-sm text-light-on-surface-variant">' + escapeHtml_(d.Keterangan || '') + '</p>' +
         '</div>' +
         (waDigits
@@ -1056,8 +1097,7 @@ function renderDirektoriGrid_() {
 
 /**
  * ============================================================================
- * FITUR #4, #5, #10: LOGIN ADMIN & PANEL CRUD LENGKAP PENGURUS
- * (PERBAIKAN TOMBOL ADMIN HP & DESKTOP AGAR SELALU MERESPON JELAS)
+ * LOGIN ADMIN & PANEL CRUD LENGKAP PENGURUS
  * ============================================================================
  */
 function handleAdminButtonClick() {
@@ -1182,7 +1222,7 @@ async function loadAdminPanelData() {
   }
 }
 
-/* --- ADMIN 1: WARGA & TOGGLE IURAN (#3 privasi admin, #5) --- */
+/* --- ADMIN 1: WARGA & TOGGLE IURAN --- */
 function renderAdminWargaTable() {
   const tbody = document.getElementById('adm-warga-tbody');
   if (!tbody) return;
@@ -1292,7 +1332,7 @@ async function deleteWargaItem(idHunian) {
   }
 }
 
-/* --- ADMIN 2: MUTASI KAS & BUKTI NOTA (#5 & #10) --- */
+/* --- ADMIN 2: MUTASI KAS & BUKTI NOTA --- */
 function renderAdminKasList_() {
   const container = document.getElementById('adm-kas-list');
   if (!container) return;
@@ -1300,7 +1340,7 @@ function renderAdminKasList_() {
   container.innerHTML = APP_STATE.adminData.kas.map(function(k) {
     const isMasuk = String(k.Jenis).toLowerCase() === 'masuk';
     return (
-      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
+      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">' +
         '<div>' +
           '<p class="font-mono text-xs text-light-on-surface-variant">' + escapeHtml_(k.ID_Kas) + ' • ' + escapeHtml_(k.Tanggal) + ' • ' + escapeHtml_(k.Kategori) + '</p>' +
           '<p class="text-sm sm:text-base font-bold mt-0.5">' + escapeHtml_(k.Keterangan) + '</p>' +
@@ -1372,14 +1412,14 @@ async function submitKasCrud(event) {
   }
 }
 
-/* --- ADMIN 3: BERITA RT (#5) --- */
+/* --- ADMIN 3: BERITA RT --- */
 function renderAdminBeritaList_() {
   const container = document.getElementById('adm-berita-list');
   if (!container) return;
 
   container.innerHTML = APP_STATE.adminData.berita.map(function(b) {
     return (
-      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
+      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">' +
         '<div>' +
           '<p class="font-mono text-xs text-light-on-surface-variant">' + escapeHtml_(b.ID_Berita) + ' • ' + escapeHtml_(b.Tanggal) + ' • ' + escapeHtml_(b.Kategori) + '</p>' +
           '<p class="text-sm sm:text-base font-bold mt-0.5">' + escapeHtml_(b.Judul) + '</p>' +
@@ -1448,7 +1488,7 @@ async function submitBeritaCrud(event) {
   }
 }
 
-/* --- ADMIN 4: KELOLA STATUS SURAT & ADUAN (#6 & #7) --- */
+/* --- ADMIN 4: KELOLA STATUS SURAT & ADUAN --- */
 function renderAdminLayananList_() {
   const suratBox = document.getElementById('adm-surat-list');
   const aduanBox = document.getElementById('adm-aduan-list');
@@ -1456,10 +1496,10 @@ function renderAdminLayananList_() {
   if (suratBox) {
     suratBox.innerHTML = APP_STATE.adminData.surat.map(function(s) {
       return (
-        '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
+        '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">' +
           '<div>' +
             '<p class="font-mono text-xs text-light-primary font-bold">' + escapeHtml_(s.ID_Surat) + ' • Blok ' + escapeHtml_(s.Blok_Hunian) + ' • WA: ' + escapeHtml_(s.No_WA || '-') + '</p>' +
-            '<p class="text-sm font-bold mt-0.5">' + escapeHtml_(s.Jenis_Surat) + ' — ' + escapeHtml_(s.Nama_Pemohon) + '</p>' +
+            '<p class="text-sm sm:text-base font-bold mt-0.5">' + escapeHtml_(s.Jenis_Surat) + ' — ' + escapeHtml_(s.Nama_Pemohon) + '</p>' +
             '<p class="text-sm text-light-on-surface-variant">' + escapeHtml_(s.Keperluan) + '</p>' +
           '</div>' +
           '<select onchange="updateTicketStatus(\'updateStatusSurat\', \'' + escapeAttr_(s.ID_Surat) + '\', this.value)" class="rounded-full border-light-outline-variant text-sm font-bold py-2 px-4">' +
@@ -1474,10 +1514,10 @@ function renderAdminLayananList_() {
   if (aduanBox) {
     aduanBox.innerHTML = APP_STATE.adminData.aduan.map(function(a) {
       return (
-        '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
+        '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">' +
           '<div>' +
             '<p class="font-mono text-xs text-light-primary font-bold">' + escapeHtml_(a.ID_Aduan) + ' • ' + escapeHtml_(a.Kategori) + ' • Blok ' + escapeHtml_(a.Blok_Hunian) + '</p>' +
-            '<p class="text-sm font-bold mt-0.5">' + escapeHtml_(a.Nama_Pelapor) + ': ' + escapeHtml_(a.Deskripsi) + '</p>' +
+            '<p class="text-sm sm:text-base font-bold mt-0.5">' + escapeHtml_(a.Nama_Pelapor) + ': ' + escapeHtml_(a.Deskripsi) + '</p>' +
           '</div>' +
           '<select onchange="updateTicketStatus(\'updateStatusAduan\', \'' + escapeAttr_(a.ID_Aduan) + '\', this.value)" class="rounded-full border-light-outline-variant text-sm font-bold py-2 px-4">' +
             '<option value="Baru"' + (a.Status === 'Baru' ? ' selected' : '') + '>Baru</option>' +
@@ -1507,14 +1547,14 @@ async function updateTicketStatus(actionName, id, newStatus) {
   }
 }
 
-/* --- ADMIN 5: DIREKTORI PENGURUS & UMKM (#8) --- */
+/* --- ADMIN 5: DIREKTORI PENGURUS & UMKM --- */
 function renderAdminDirektoriList_() {
   const container = document.getElementById('adm-direktori-list');
   if (!container) return;
 
   container.innerHTML = APP_STATE.adminData.direktori.map(function(d) {
     return (
-      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
+      '<div class="p-4 rounded-2xl bg-white border border-light-outline-variant/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">' +
         '<div>' +
           '<p class="font-mono text-xs text-light-on-surface-variant">' + escapeHtml_(d.Tipe) + ' • Blok ' + escapeHtml_(d.Blok) + ' • WA: ' + escapeHtml_(d.No_WA) + '</p>' +
           '<p class="text-sm sm:text-base font-bold mt-0.5">' + escapeHtml_(d.Nama) + ' — ' + escapeHtml_(d.Peran_Usaha) + '</p>' +
@@ -1600,7 +1640,6 @@ function populateAdminSettingsForm_() {
   document.getElementById('set-no-polsek').value = s.no_polsek || '0318961110';
   document.getElementById('set-no-puskesmas').value = s.no_puskesmas || '0318941051';
 
-  // Tema Warna
   const themeHex = normalizeHexColor_(s.warna_tema || '#0047C1');
   const colorPicker = document.getElementById('set-warna-tema');
   const colorHexText = document.getElementById('set-warna-tema-hex');
@@ -1608,7 +1647,6 @@ function populateAdminSettingsForm_() {
   if (colorHexText) colorHexText.textContent = themeHex;
   highlightActiveThemeSwatch_(themeHex);
 
-  // Running Text
   const rtInput = document.getElementById('set-running-text');
   const rtCheck = document.getElementById('set-running-text-active');
   if (rtInput) rtInput.value = s.running_text || '';
@@ -1686,7 +1724,7 @@ function renderPagination_(containerId, total, limit, offset, onPageChange) {
 
   if (total <= limit) {
     el.innerHTML = total > 0
-      ? '<span class="text-sm text-light-on-surface-variant font-medium">Menampilkan ' + total + ' data</span>'
+      ? '<span class="text-sm text-light-on-surface-variant font-semibold">Menampilkan ' + total + ' data</span>'
       : '';
     return;
   }
@@ -1697,7 +1735,7 @@ function renderPagination_(containerId, total, limit, offset, onPageChange) {
   const hasNext = offset + limit < total;
 
   el.innerHTML =
-    '<span class="text-sm text-light-on-surface-variant font-mono font-semibold">Hal ' + currentPage + ' / ' + totalPages + ' (' + total + ')</span>' +
+    '<span class="text-sm text-light-on-surface-variant font-mono font-bold">Hal ' + currentPage + ' / ' + totalPages + ' (' + total + ')</span>' +
     '<div class="flex items-center gap-2">' +
       '<button type="button" ' + (!hasPrev ? 'disabled' : '') + ' id="' + containerId + '-prev" class="px-4 py-2 rounded-full bg-white border border-light-outline-variant text-sm font-bold disabled:opacity-40">← Prev</button>' +
       '<button type="button" ' + (!hasNext ? 'disabled' : '') + ' id="' + containerId + '-next" class="px-4 py-2 rounded-full bg-white border border-light-outline-variant text-sm font-bold disabled:opacity-40">Next →</button>' +
@@ -1742,37 +1780,3 @@ function escapeHtml_(str) {
 function escapeAttr_(str) {
   return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 }
-
-/**
- * ============================================================================
- * LOCAL FALLBACK DEMO STORE (CADANGAN JIKA OFFLINE)
- * ============================================================================
- */
-let LOCAL_DB = null;
-
-function initLocalDemoStore_() {
-  if (GAS_API_URL) return;
-  const periode = 'Desember 2026';
-  LOCAL_DB = {
-    password_admin: 'bahagia62',
-    settings: Object.assign({}, APP_STATE.settings),
-    warga: [
-      { NO: 1, REG_BLOK: 'FB01', ID_Hunian: 'RT62-FB01', NAMA: 'New Member', No_Telp_WA: '', Status_Hunian: 'Pemilik', Status_Iuran_Bulan_Ini: 'Lunas', Periode_Iuran: periode },
-      { NO: 2, REG_BLOK: 'FB02', ID_Hunian: 'RT62-FB02', NAMA: 'Suparmono', No_Telp_WA: '628165455270', Status_Hunian: 'Pemilik', Status_Iuran_Bulan_Ini: 'Lunas', Periode_Iuran: periode }
-    ],
-    kas: [
-      { ID_Kas: 'KAS-20261210-0001', Tanggal: '2026-12-10', Jenis: 'Masuk', Kategori: 'Saldo Awal', Nominal: 18500000, Keterangan: 'Saldo kas peralihan kepengurusan RT62/RW10 Puri Indah', Bukti_URL: '' }
-    ],
-    berita: [
-      { ID_Berita: 'BRT-20261210-0001', Tanggal: '2026-12-10', Judul: 'Kerja Bakti Pembersihan Saluran Air & Taman Blok FB-FD', Kategori: 'Kerja Bakti', Ringkasan: 'Mengundang seluruh warga RT62/RW10 hadir Minggu pagi pukul 06.30 WIB di depan Musholla Al-Ikhlas.', Isi_Lengkap: 'Dalam rangka menjaga kebersihan lingkungan Puri Indah RT62/RW10 Bahagia, pengurus mengundang seluruh warga mengikuti kerja bakti Minggu pagi pukul 06.30 WIB di depan Musholla Al-Ikhlas.', Foto_URL: 'assets/bg-musholla-rt62.webp' }
-    ],
-    direktori: [
-      { ID_Dir: 'DIR-20261210-0001', Tipe: 'Pengurus', Nama: 'Irawan Priyo S', Peran_Usaha: 'Ketua RT62 / RW10', Blok: 'FB06', No_WA: '6281287000894', Keterangan: 'Koordinasi pemerintahan warga dan surat pengantar.' }
-    ],
-    surat: [],
-    aduan: []
-  };
-}
-
-function localMockGet_() { return {}; }
-function localMockPost_() { return {}; }
